@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LitSoul — Your Reading Community</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --bg: #080b12; --bg2: #0f1420; --bg3: #151b2e;
+  --card: #1a2035; --card2: #1f2740;
+  --accent: #c9913a; --accent-light: #e8b96a; --accent-glow: rgba(201,145,58,0.15);
+  --text: #f0ede8; --text2: #a8a6b0; --text3: #6b6880;
+  --border: #252d42; --border2: #1e2538;
+  --green: #3dba6e; --red: #e05252;
+  --radius: 14px; --radius-sm: 8px;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --sidebar-w: 228px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);font-size:14px;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;}
+input,textarea{font-family:inherit;}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* ── Layout ── */
+#app{display:flex;height:100vh;position:relative;}
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:var(--bg2);border-right:1px solid var(--border2);
+  display:flex;flex-direction:column;height:100vh;overflow:hidden;
+}
+.main-content{flex:1;overflow-y:auto;height:100vh;background:var(--bg);}
+.mobile-nav{display:none;}
+
+/* ── Sidebar ── */
+.sidebar-logo{
+  padding:20px 20px 16px;
+  font-family:var(--font-serif);font-size:20px;font-weight:700;
+  color:var(--accent-light);letter-spacing:-0.5px;
+  border-bottom:1px solid var(--border2);flex-shrink:0;
+}
+.sidebar-logo span{font-size:11px;font-family:var(--font-sans);font-weight:400;color:var(--text3);display:block;margin-top:2px;letter-spacing:0;}
+.sidebar-nav{flex:1;padding:12px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;
+  color:var(--text2);font-size:14px;font-weight:500;transition:all 0.15s;cursor:pointer;border:none;background:none;width:100%;text-align:left;
+}
+.nav-item:hover{background:var(--bg3);color:var(--text);}
+.nav-item.active{background:var(--accent-glow);color:var(--accent-light);}
+.nav-icon{font-size:17px;width:22px;text-align:center;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--accent);color:#000;font-size:10px;font-weight:700;padding:2px 7px;border-radius:100px;}
+.sidebar-footer{padding:12px 10px;border-top:1px solid var(--border2);flex-shrink:0;}
+.user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;transition:background 0.15s;}
+.user-chip:hover{background:var(--bg3);}
+.user-chip-avatar{
+  width:34px;height:34px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,#c9913a,#8c5a3a);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#000;
+}
+.user-chip-name{font-size:13px;font-weight:600;color:var(--text);line-height:1.2;}
+.user-chip-plan{font-size:11px;color:var(--text3);}
+.upgrade-btn{
+  display:block;width:100%;margin-top:8px;padding:8px;
+  background:var(--accent-glow);border:1px solid rgba(201,145,58,0.25);
+  color:var(--accent-light);border-radius:8px;font-size:12px;font-weight:600;text-align:center;
+  transition:all 0.2s;
+}
+.upgrade-btn:hover{background:rgba(201,145,58,0.2);}
+
+/* ── Page layout ── */
+.page{padding:32px 36px;max-width:900px;}
+.page-wide{padding:32px 36px;max-width:1100px;}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;gap:16px;}
+.page-title{font-family:var(--font-serif);font-size:28px;font-weight:700;letter-spacing:-0.5px;}
+.page-sub{font-size:13px;color:var(--text3);margin-top:4px;}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:9px;font-size:14px;font-weight:600;border:none;cursor:pointer;transition:all 0.15s;}
+.btn-primary{background:var(--accent);color:#000;}
+.btn-primary:hover{background:var(--accent-light);transform:translateY(-1px);}
+.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border);}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent-light);}
+.btn-ghost{background:none;color:var(--text2);border:none;padding:8px 12px;}
+.btn-ghost:hover{color:var(--text);}
+.btn-danger{background:rgba(224,82,82,0.12);color:var(--red);border:1px solid rgba(224,82,82,0.2);}
+.btn-danger:hover{background:rgba(224,82,82,0.2);}
+.btn-sm{padding:6px 12px;font-size:13px;}
+.btn-icon{width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:16px;cursor:pointer;transition:all 0.15s;}
+.btn-icon:hover{color:var(--text);border-color:var(--accent);}
+
+/* ── Cards ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);}
+
+/* ── Books view ── */
+.books-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;}
+.book-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;cursor:pointer;transition:all 0.2s;position:relative;group:true;
+}
+.book-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+.book-cover{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:var(--bg3);}
+.book-cover-placeholder{
+  width:100%;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--bg3),var(--card2));
+  flex-direction:column;gap:8px;padding:12px;text-align:center;
+}
+.book-cover-placeholder .bcp-initials{font-family:var(--font-serif);font-size:28px;color:var(--accent);opacity:0.7;}
+.book-cover-placeholder .bcp-title{font-size:11px;color:var(--text3);line-height:1.4;word-break:break-word;}
+.book-info{padding:10px 12px;}
+.book-title{font-size:13px;font-weight:600;color:var(--text);line-height:1.3;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.book-author{font-size:11px;color:var(--text3);}
+.book-delete{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:6px;background:rgba(8,11,18,0.8);border:none;color:var(--red);font-size:13px;display:none;align-items:center;justify-content:center;cursor:pointer;}
+.book-card:hover .book-delete{display:flex;}
+.add-book-card{
+  background:var(--bg2);border:2px dashed var(--border);border-radius:var(--radius);
+  aspect-ratio:unset;min-height:200px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  cursor:pointer;transition:all 0.2s;color:var(--text3);
+}
+.add-book-card:hover{border-color:var(--accent);color:var(--accent-light);background:var(--accent-glow);}
+.add-book-card .add-icon{font-size:32px;opacity:0.6;}
+.add-book-card .add-label{font-size:13px;font-weight:500;}
+
+/* ── Empty state ── */
+.empty-state{text-align:center;padding:80px 40px;color:var(--text3);}
+.empty-state .es-icon{font-size:52px;margin-bottom:16px;opacity:0.5;}
+.empty-state h3{font-family:var(--font-serif);font-size:22px;color:var(--text2);margin-bottom:8px;}
+.empty-state p{font-size:14px;line-height:1.7;max-width:380px;margin:0 auto 24px;}
+
+/* ── Persona view ── */
+.persona-page{padding:32px 36px;max-width:720px;}
+.persona-locked{text-align:center;padding:60px 40px;}
+.persona-locked .lock-icon{font-size:48px;margin-bottom:20px;opacity:0.4;}
+.archetype-header{margin-bottom:28px;}
+.archetype-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;}
+.archetype-name{font-family:var(--font-serif);font-size:36px;font-weight:700;letter-spacing:-1px;color:var(--text);margin-bottom:16px;}
+.persona-summary{font-size:16px;color:var(--text2);line-height:1.8;margin-bottom:32px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);}
+.persona-section{margin-bottom:28px;}
+.persona-section-title{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:14px;}
+.traits-row{display:flex;flex-wrap:wrap;gap:8px;}
+.trait-chip{background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:13px;padding:5px 14px;border-radius:100px;}
+.theme-bar{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.theme-name{width:120px;font-size:13px;color:var(--text2);flex-shrink:0;}
+.theme-track{flex:1;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;}
+.theme-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-light));border-radius:3px;transition:width 0.8s ease;}
+.theme-pct{width:36px;font-size:12px;color:var(--text3);text-align:right;flex-shrink:0;}
+.conv-style{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;font-size:14px;color:var(--text2);line-height:1.7;font-style:italic;}
+.defining-books-row{display:flex;gap:12px;flex-wrap:wrap;}
+.defining-book{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:13px;color:var(--text2);}
+
+/* ── Community view ── */
+.community-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;}
+.user-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px;cursor:pointer;transition:all 0.2s;
+}
+.user-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+.uc-header{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.uc-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0;}
+.uc-name{font-weight:600;font-size:15px;color:var(--text);}
+.uc-loc{font-size:12px;color:var(--text3);margin-top:1px;}
+.uc-archetype{display:inline-block;background:var(--accent-glow);border:1px solid rgba(201,145,58,0.25);color:var(--accent-light);font-size:11px;font-weight:600;padding:3px 10px;border-radius:100px;margin-bottom:10px;}
+.uc-books{display:flex;gap:6px;flex-wrap:wrap;}
+.uc-book-tag{background:var(--bg3);border:1px solid var(--border2);font-size:11px;color:var(--text3);padding:2px 8px;border-radius:5px;}
+.uc-footer{margin-top:14px;padding-top:14px;border-top:1px solid var(--border2);display:flex;justify-content:space-between;align-items:center;}
+.uc-online{font-size:11px;color:var(--green);display:flex;align-items:center;gap:5px;}
+.uc-online::before{content:'';width:6px;height:6px;background:var(--green);border-radius:50%;display:inline-block;}
+
+/* ── Chat view ── */
+.chat-layout{display:flex;height:100vh;}
+.chat-list{width:260px;flex-shrink:0;border-right:1px solid var(--border2);background:var(--bg2);overflow-y:auto;}
+.chat-list-header{padding:20px 16px 12px;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);border-bottom:1px solid var(--border2);}
+.chat-list-item{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;
+  border-bottom:1px solid var(--border2);transition:background 0.15s;
+}
+.chat-list-item:hover{background:var(--bg3);}
+.chat-list-item.active{background:var(--accent-glow);}
+.cli-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;}
+.cli-name{font-size:14px;font-weight:600;color:var(--text);}
+.cli-preview{font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;}
+.chat-window{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.chat-header{
+  padding:16px 24px;border-bottom:1px solid var(--border2);background:var(--bg2);
+  display:flex;align-items:center;gap:12px;flex-shrink:0;
+}
+.chat-header-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;}
+.chat-header-name{font-size:15px;font-weight:600;}
+.chat-header-sub{font-size:12px;color:var(--text3);}
+.chat-header-ai-badge{margin-left:auto;background:var(--accent-glow);border:1px solid rgba(201,145,58,0.2);color:var(--accent-light);font-size:11px;font-weight:600;padding:3px 10px;border-radius:100px;}
+.chat-messages{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:16px;}
+.msg-wrap{display:flex;flex-direction:column;max-width:70%;}
+.msg-wrap.mine{align-self:flex-end;align-items:flex-end;}
+.msg-wrap.theirs{align-self:flex-start;align-items:flex-start;}
+.msg-bubble{padding:12px 16px;border-radius:16px;font-size:14px;line-height:1.6;}
+.msg-wrap.mine .msg-bubble{background:var(--accent);color:#000;border-radius:16px 16px 4px 16px;}
+.msg-wrap.theirs .msg-bubble{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:16px 16px 16px 4px;}
+.msg-meta{font-size:11px;color:var(--text3);margin-top:4px;}
+.msg-ai-tag{font-size:10px;color:var(--accent);font-weight:600;margin-top:3px;}
+.typing-indicator{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:16px 16px 16px 4px;max-width:120px;}
+.typing-dot{width:7px;height:7px;background:var(--text3);border-radius:50%;animation:typingBounce 1.2s ease-in-out infinite;}
+.typing-dot:nth-child(2){animation-delay:0.2s;}
+.typing-dot:nth-child(3){animation-delay:0.4s;}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-6px);}}
+.chat-input-area{padding:16px 24px;border-top:1px solid var(--border2);background:var(--bg2);flex-shrink:0;}
+.chat-input-row{display:flex;gap:10px;align-items:flex-end;}
+.chat-input{
+  flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:12px;
+  padding:12px 16px;color:var(--text);font-size:14px;resize:none;outline:none;
+  min-height:44px;max-height:120px;line-height:1.5;transition:border-color 0.2s;
+}
+.chat-input:focus{border-color:var(--accent);}
+.chat-input::placeholder{color:var(--text3);}
+.chat-send-btn{
+  width:44px;height:44px;border-radius:12px;background:var(--accent);border:none;
+  color:#000;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  flex-shrink:0;transition:all 0.15s;
+}
+.chat-send-btn:hover{background:var(--accent-light);transform:translateY(-1px);}
+.chat-empty{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--text3);text-align:center;padding:40px;}
+.chat-empty .ce-icon{font-size:48px;opacity:0.4;}
+.chat-empty p{font-size:14px;max-width:280px;line-height:1.6;}
+
+/* ── Settings view ── */
+.settings-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:20px;}
+.settings-section-title{font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border2);}
+.form-group{margin-bottom:16px;}
+.form-label{font-size:13px;font-weight:500;color:var(--text2);margin-bottom:6px;display:block;}
+.form-input{
+  width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:9px;
+  padding:10px 14px;color:var(--text);font-size:14px;outline:none;transition:border-color 0.2s;
+}
+.form-input:focus{border-color:var(--accent);}
+.form-input::placeholder{color:var(--text3);}
+.form-note{font-size:12px;color:var(--text3);margin-top:6px;line-height:1.5;}
+.form-row{display:flex;gap:10px;}
+.api-key-section{background:var(--accent-glow);border:1px solid rgba(201,145,58,0.2);border-radius:var(--radius);padding:16px 20px;margin-bottom:16px;}
+.api-key-title{font-size:14px;font-weight:600;color:var(--accent-light);margin-bottom:6px;}
+.api-key-desc{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:14px;}
+.plan-card{display:flex;justify-content:space-between;align-items:center;padding:16px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;}
+.plan-name{font-size:15px;font-weight:600;}
+.plan-detail{font-size:12px;color:var(--text3);margin-top:3px;}
+
+/* ── Modal ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  backdrop-filter:blur(4px);animation:fadeIn 0.15s ease;
+}
+.modal-overlay.hidden{display:none;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal-box{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  max-width:540px;width:100%;max-height:85vh;overflow-y:auto;
+  position:relative;animation:slideUp 0.2s ease;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.modal-box.modal-wide{max-width:680px;}
+.modal-close{
+  position:absolute;top:16px;right:16px;width:30px;height:30px;border-radius:7px;
+  background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:14px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:1;
+}
+.modal-close:hover{color:var(--text);}
+.modal-header{padding:24px 24px 0;}
+.modal-title{font-family:var(--font-serif);font-size:22px;font-weight:700;margin-bottom:6px;}
+.modal-sub{font-size:13px;color:var(--text3);}
+.modal-body{padding:20px 24px 24px;}
+
+/* ── Book search modal ── */
+.search-input-row{display:flex;gap:10px;margin-bottom:16px;}
+.search-input{
+  flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:9px;
+  padding:11px 16px;color:var(--text);font-size:14px;outline:none;transition:border-color 0.2s;
+}
+.search-input:focus{border-color:var(--accent);}
+.search-results{display:flex;flex-direction:column;gap:10px;max-height:300px;overflow-y:auto;}
+.search-result-item{
+  display:flex;align-items:center;gap:14px;padding:12px;
+  background:var(--bg3);border:1px solid var(--border);border-radius:10px;
+  cursor:pointer;transition:all 0.15s;
+}
+.search-result-item:hover{border-color:var(--accent);background:var(--card);}
+.sr-cover{width:44px;height:64px;border-radius:5px;object-fit:cover;background:var(--card2);flex-shrink:0;}
+.sr-cover-placeholder{width:44px;height:64px;border-radius:5px;background:linear-gradient(135deg,var(--bg3),var(--card2));display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text3);flex-shrink:0;}
+.sr-info{flex:1;}
+.sr-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px;}
+.sr-author{font-size:12px;color:var(--text3);}
+.sr-year{font-size:11px;color:var(--text3);margin-top:3px;}
+.search-loading{text-align:center;padding:24px;color:var(--text3);}
+.search-empty{text-align:center;padding:24px;color:var(--text3);}
+
+/* ── User profile modal ── */
+.profile-header{display:flex;gap:16px;align-items:flex-start;margin-bottom:20px;}
+.profile-avatar{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;flex-shrink:0;}
+.profile-name{font-family:var(--font-serif);font-size:24px;font-weight:700;}
+.profile-loc{font-size:13px;color:var(--text3);margin-top:3px;}
+.profile-archetype{display:inline-block;background:var(--accent-glow);border:1px solid rgba(201,145,58,0.25);color:var(--accent-light);font-size:12px;font-weight:600;padding:4px 12px;border-radius:100px;margin-top:8px;}
+.profile-summary{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:16px;}
+.profile-section{margin-bottom:16px;}
+.profile-section-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;}
+.profile-books{display:flex;flex-wrap:wrap;gap:7px;}
+.profile-book{background:var(--bg3);border:1px solid var(--border2);font-size:12px;color:var(--text2);padding:4px 10px;border-radius:6px;}
+.profile-traits{display:flex;flex-wrap:wrap;gap:6px;}
+.profile-trait{background:var(--bg3);border:1px solid var(--border2);font-size:12px;color:var(--text2);padding:4px 10px;border-radius:100px;}
+.profile-actions{display:flex;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border2);}
+
+/* ── Onboarding ── */
+.onboarding{
+  position:fixed;inset:0;background:var(--bg);z-index:500;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+}
+.onboarding.hidden{display:none;}
+.ob-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:20px;
+  padding:48px;max-width:480px;width:100%;text-align:center;
+}
+.ob-logo{font-family:var(--font-serif);font-size:28px;color:var(--accent-light);margin-bottom:8px;}
+.ob-tagline{font-size:13px;color:var(--text3);margin-bottom:40px;}
+.ob-title{font-family:var(--font-serif);font-size:26px;font-weight:700;margin-bottom:12px;}
+.ob-sub{font-size:15px;color:var(--text2);line-height:1.7;margin-bottom:32px;}
+.ob-input{
+  width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:12px;
+  padding:14px 18px;color:var(--text);font-size:16px;outline:none;text-align:center;
+  margin-bottom:20px;transition:border-color 0.2s;
+}
+.ob-input:focus{border-color:var(--accent);}
+.ob-input::placeholder{color:var(--text3);}
+.ob-btn{width:100%;padding:14px;font-size:16px;font-weight:700;background:var(--accent);color:#000;border:none;border-radius:12px;cursor:pointer;transition:all 0.2s;}
+.ob-btn:hover{background:var(--accent-light);transform:translateY(-1px);}
+.ob-skip{margin-top:14px;font-size:13px;color:var(--text3);cursor:pointer;}
+.ob-skip:hover{color:var(--text2);}
+
+/* ── Mobile ── */
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .main-content{height:calc(100vh - 64px);}
+  .mobile-nav{
+    display:flex;position:fixed;bottom:0;left:0;right:0;height:64px;
+    background:var(--bg2);border-top:1px solid var(--border2);z-index:100;
+  }
+  .mn-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:var(--text3);font-size:10px;transition:color 0.15s;}
+  .mn-item.active{color:var(--accent-light);}
+  .mn-icon{font-size:20px;}
+  .chat-layout{flex-direction:column;}
+  .chat-list{width:100%;height:auto;border-right:none;border-bottom:1px solid var(--border2);}
+  .page,.page-wide{padding:20px 16px;}
+  .books-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));}
+  .community-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:480px){
+  .community-grid{grid-template-columns:1fr;}
+  .chat-list{max-height:200px;}
+}
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="onboarding" class="onboarding">
+    <div class="ob-card">
+      <div class="ob-logo">LitSoul</div>
+      <div class="ob-tagline">Your reading. Your soul. Your world.</div>
+      <div class="ob-title">Welcome, Reader.</div>
+      <div class="ob-sub">What's your name? We'll use it to build your literary identity.</div>
+      <input id="ob-name-input" class="ob-input" type="text" placeholder="Your name..." maxlength="40">
+      <button class="ob-btn" onclick="completeOnboarding()">Start my reading journey →</button>
+      <div class="ob-skip" onclick="completeOnboarding('Reader')">Skip for now</div>
+    </div>
+  </div>
+
+  <div id="main-app" class="hidden" style="display:none;flex:1;width:100%;overflow:hidden;">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">LitSoul <span>Your reading community</span></div>
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <button class="nav-item" data-route="books"><span class="nav-icon">📚</span>My Books<span class="nav-badge" id="book-count-badge" style="display:none"></span></button>
+        <button class="nav-item" data-route="persona"><span class="nav-icon">✨</span>My Persona</button>
+        <button class="nav-item" data-route="community"><span class="nav-icon">🌍</span>Community</button>
+        <button class="nav-item" data-route="messages"><span class="nav-icon">💬</span>Messages<span class="nav-badge" id="msg-badge" style="display:none">!</span></button>
+        <button class="nav-item" data-route="settings"><span class="nav-icon">⚙️</span>Settings</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-chip" onclick="navigate('settings')">
+          <div class="user-chip-avatar" id="uc-avatar">?</div>
+          <div>
+            <div class="user-chip-name" id="uc-name">Loading...</div>
+            <div class="user-chip-plan" id="uc-plan">Free Plan</div>
+          </div>
+        </div>
+        <button class="upgrade-btn" onclick="showUpgradeModal()">✦ Upgrade to Soul — $3/mo</button>
+      </div>
+    </aside>
+
+    <main class="main-content" id="main-content"></main>
+
+    <nav class="mobile-nav" id="mobile-nav">
+      <div class="mn-item" data-route="books"><div class="mn-icon">📚</div>Books</div>
+      <div class="mn-item" data-route="persona"><div class="mn-icon">✨</div>Persona</div>
+      <div class="mn-item" data-route="community"><div class="mn-icon">🌍</div>Community</div>
+      <div class="mn-item" data-route="messages"><div class="mn-icon">💬</div>Messages</div>
+      <div class="mn-item" data-route="settings"><div class="mn-icon">⚙️</div>Settings</div>
+    </nav>
+  </div>
+
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div id="modal-box" class="modal-box">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// COMMUNITY DATA
+// ════════════════════════════════════════
+const COMMUNITY = [
+  {
+    id: 'sarah',
+    name: 'Sarah Chen',
+    initials: 'SC',
+    avatarGrad: 'linear-gradient(135deg,#8c5a3a,#3a8c5a)',
+    location: 'San Francisco 🇺🇸',
+    books: ['Sapiens', 'Thinking Fast and Slow', 'The Alchemist', 'Meditations'],
+    archetype: 'The Philosopher-Pragmatist',
+    traits: ['Analytical', 'Growth-minded', 'Grounded', 'Curious'],
+    summary: 'A mind that bridges rigorous analysis with open-hearted curiosity. Sarah\'s library reveals someone who seeks truth not as a destination but as a way of being — always questioning, always growing.',
+    convStyle: 'Asks probing questions, reframes problems through evidence and history, values precision with language.',
+    responses: [
+      "Kahneman would call that a classic System 1 reaction — fast, intuitive, hard to override. I've been practicing catching those moments and asking what slower reasoning actually thinks. What does the evidence tell you here?",
+      "Harari argues in Sapiens that most of what we stress about is collective fiction anyway. Which doesn't help when you're living inside the fiction! But it does give me a bit of distance. What would change if you treated this as a story rather than a fact?",
+      "Marcus Aurelius dealt with this directly — the dichotomy of control. What's within your sphere, what isn't. Honestly, it's the most practical philosophy I've found. What parts of this situation can you actually affect?",
+      "The Alchemist taught me that what we're really afraid of isn't failure — it's the moment we actually try. What would you do if you knew you couldn't fail?",
+      "There's a concept in behavioral economics about loss aversion — we feel losses twice as much as gains. I wonder if that's part of what you're describing. What would it look like to frame this as a gain instead?"
+    ]
+  },
+  {
+    id: 'akira',
+    name: 'Akira Tanaka',
+    initials: 'AT',
+    avatarGrad: 'linear-gradient(135deg,#3a5a8c,#6a3a8c)',
+    location: 'Tokyo 🇯🇵',
+    books: ['Norwegian Wood', '1Q84', 'Kokoro', 'The Wind-Up Bird Chronicle'],
+    archetype: 'The Melancholic Dreamer',
+    traits: ['Introspective', 'Poetic', 'Sensitive', 'Perceptive'],
+    summary: 'A quiet observer of solitude and connection. Akira finds profound meaning in the space between words, the weight of what goes unsaid, and beauty in the bittersweet nature of existence.',
+    convStyle: 'Speaks in images and metaphor, finds the universal in the specific, comfortable with silence and ambiguity.',
+    responses: [
+      "There's a moment in Norwegian Wood where Watanabe understands that some losses just become part of you. I think what you're feeling is that kind of permanence — not hopeless, just real.",
+      "Murakami writes about wells — descending into the dark to find something true. Sometimes the loneliness is the path, not the obstacle. What are you finding down there?",
+      "In 1Q84, Aomame and Tengo are connected across an impossible distance. I've always found that strangely comforting — that connection doesn't require presence. Do you feel that way too?",
+      "Soseki wrote Kokoro about the unbearable weight of a secret kept too long. The silence between people can carry more meaning than words. What's the silence holding for you?",
+      "Wind-Up Bird Chronicle taught me that waiting is its own kind of action. The world shifts while you wait, if you're paying attention. What's shifting around you right now?"
+    ]
+  },
+  {
+    id: 'emma',
+    name: 'Emma Clarke',
+    initials: 'EC',
+    avatarGrad: 'linear-gradient(135deg,#3a6e4a,#6e3a3a)',
+    location: 'London 🇬🇧',
+    books: ['Pride and Prejudice', 'Sherlock Holmes', 'Rebecca', 'And Then There Were None'],
+    archetype: 'The Sharp Observer',
+    traits: ['Witty', 'Perceptive', 'Precise', 'Literary'],
+    summary: 'A careful reader of people and situations. Emma\'s library reveals someone who never takes things at face value — she looks for the hidden motive, the unspoken truth, the detail everyone else missed.',
+    convStyle: 'Dry wit, precise language, notices what others overlook, references literature naturally in conversation.',
+    responses: [
+      "Austen understood that what people say and what they mean are almost never the same thing. I've made a study of reading between the lines. What was actually said here versus what was meant?",
+      "Holmes would say: eliminate the impossible, and what remains — however improbable — must be true. You've already eliminated some options. What's left that you haven't properly considered?",
+      "There's something of the second Mrs. de Winter about what you're describing — haunted by a presence that isn't there. What's the Rebecca in this situation?",
+      "Christie always hid the answer in plain sight. Chapter one, if you look back. I suspect you already know the answer and are asking me to confirm it. Do you?",
+      "I find the English habit of understatement illuminating — we say 'a bit difficult' when we mean 'catastrophic.' What's the full-volume version of what you're telling me?"
+    ]
+  },
+  {
+    id: 'lars',
+    name: 'Lars Andersen',
+    initials: 'LA',
+    avatarGrad: 'linear-gradient(135deg,#2c4a6e,#4e2c6e)',
+    location: 'Stockholm 🇸🇪',
+    books: ["The Girl with the Dragon Tattoo", "The Brothers Karamazov", "Man's Search for Meaning"],
+    archetype: 'The Dark Contemplator',
+    traits: ['Direct', 'Deep', 'Justice-seeking', 'Resilient'],
+    summary: 'A seeker of uncomfortable truths. Lars\'s reading reveals someone who refuses easy comfort — he goes straight to the existential core, values honesty above all, and believes meaning must be earned.',
+    convStyle: 'Direct and unflinching, goes immediately to depth, asks the question everyone else avoids.',
+    responses: [
+      "Frankl survived Auschwitz by understanding that the last human freedom — the one no one can take — is how you respond to your circumstances. Not what you feel. How you respond. What response are you choosing?",
+      "Dostoevsky put Alyosha and Ivan in the same family on purpose. The idealist and the skeptic, both right, both wrong. The tension between them is where truth lives. Where do you stand in your own argument with yourself?",
+      "Salander never asks permission. She just acts, then deals with the consequences. Sometimes we're all waiting for someone to tell us it's okay. Nobody's going to.",
+      "Frankl says meaning isn't found, it's made. You don't discover it — you decide it. Uncomfortable, because the responsibility is entirely yours. What meaning are you deciding to make of this?",
+      "The Brothers Karamazov ends with Alyosha's speech to the children — hold onto this moment, he says. Even small good moments accumulate. What's the small good thing here?"
+    ]
+  },
+  {
+    id: 'priya',
+    name: 'Priya Sharma',
+    initials: 'PS',
+    avatarGrad: 'linear-gradient(135deg,#6e3a5a,#3a5a6e)',
+    location: 'Mumbai 🇮🇳',
+    books: ['The Namesake', 'Siddhartha', 'The God of Small Things', 'A Suitable Boy'],
+    archetype: 'The Cultural Bridge',
+    traits: ['Empathetic', 'Nuanced', 'Spiritual', 'Storytelling'],
+    summary: 'A keeper of multiple worlds. Priya\'s books reveal someone who lives comfortably in contradiction — grief and celebration, permanence and change, tradition and freedom all held at once.',
+    convStyle: 'Warm and story-based, finds the universal in the particular, holds multiple truths simultaneously.',
+    responses: [
+      "Lahiri captures that impossible space between who your family needs you to be and who you actually are. Gogol spends the whole novel negotiating it. Where are you in that negotiation right now?",
+      "Siddhartha keeps leaving — the Brahmins, the ascetics, the merchant life — before finding his own way. Sometimes the searching IS the path. What have your leavings taught you?",
+      "Roy wrote about how love crosses the laws that say who should be loved, and how much. The small things accumulate into entire lives. What are the small things you're not saying?",
+      "There's a tenderness in this kind of story about holding contradiction — grief and celebration at once. You don't have to resolve this. Can you hold both sides?",
+      "A Suitable Boy is really about learning to choose your own life instead of the life chosen for you. The question is always: suitable for whom? What would a suitable life for YOU look like?"
+    ]
+  },
+  {
+    id: 'carlos',
+    name: 'Carlos Rivera',
+    initials: 'CR',
+    avatarGrad: 'linear-gradient(135deg,#6e4a2c,#2c6e4a)',
+    location: 'Buenos Aires 🇦🇷',
+    books: ['One Hundred Years of Solitude', 'Don Quixote', 'Ficciones', 'Love in the Time of Cholera'],
+    archetype: 'The Magical Realist',
+    traits: ['Imaginative', 'Passionate', 'Philosophical', 'Romantic'],
+    summary: 'Someone for whom reality and imagination are not opposites but collaborators. Carlos\'s books reveal a mind that finds the extraordinary ordinary, the finite infinite, and the rational always slightly suspicious.',
+    convStyle: 'Weaves narrative and metaphor into everything, grand sweeping statements balanced with precise images.',
+    responses: [
+      "García Márquez wrote that a person doesn't die when he should, but when he can. I think ideas are the same — they don't end when they should, they end when they're finally ready. This isn't finished yet.",
+      "Borges imagined the Garden of Forking Paths — infinite possible worlds, all real, all simultaneous. You're standing at a fork. The question isn't which path is correct. It's which version of yourself you want to become.",
+      "Quixote is mad, yes — but his madness creates beauty in a world that has none. Sometimes the rational choice is the impoverishing one. What would the audacious, slightly mad choice look like?",
+      "Florentino waited fifty-one years for Fermina. Ridiculous, romantic, completely human. What you'll wait for tells you what you actually value. What are you willing to wait for?",
+      "In Macondo, the extraordinary happened so regularly it became ordinary. I think the reverse is also true — the ordinary, looked at carefully enough, becomes extraordinary. What ordinary thing are you overlooking?"
+    ]
+  }
+];
+
+// ════════════════════════════════════════
+// THEME / ARCHETYPE SYSTEM
+// ════════════════════════════════════════
+const KNOWN_BOOKS = {
+  'sapiens': ['history','science','sociology'],
+  'thinking fast and slow': ['psychology','science','economics'],
+  'the alchemist': ['spirituality','adventure','selfhelp'],
+  'dune': ['scifi','philosophy','adventure'],
+  'norwegian wood': ['literary','romance','japanese'],
+  '1q84': ['literary','scifi','japanese','mystery'],
+  'meditations': ['philosophy','stoicism'],
+  "man's search for meaning": ['philosophy','psychology','spirituality'],
+  'the brothers karamazov': ['philosophy','literary','psychology'],
+  'one hundred years of solitude': ['magic_realism','literary','history'],
+  'power of now': ['spirituality','psychology'],
+  'atomic habits': ['selfhelp','psychology'],
+  'a brief history of time': ['science','philosophy'],
+  'cosmos': ['science','philosophy'],
+  'the selfish gene': ['science','biology'],
+  'guns germs and steel': ['history','science'],
+  'zero to one': ['business','philosophy'],
+  'pride and prejudice': ['romance','literary','classics'],
+  'sherlock holmes': ['mystery','classics'],
+  'rebecca': ['mystery','literary'],
+  'and then there were none': ['mystery','classics'],
+  'the girl with the dragon tattoo': ['mystery','thriller'],
+  'the namesake': ['literary','culture'],
+  'siddhartha': ['spirituality','philosophy'],
+  'the god of small things': ['literary','culture','romance'],
+  'a suitable boy': ['literary','culture'],
+  'don quixote': ['classics','philosophy','adventure'],
+  'ficciones': ['magic_realism','philosophy'],
+  'love in the time of cholera': ['romance','literary','magic_realism'],
+  'kokoro': ['literary','japanese','philosophy'],
+  'the wind-up bird chronicle': ['literary','japanese','mystery'],
+  'harry potter': ['fantasy'],
+  'lord of the rings': ['fantasy','adventure'],
+  'the hobbit': ['fantasy','adventure'],
+  'dune messiah': ['scifi','philosophy'],
+  'brave new world': ['scifi','philosophy'],
+  '1984': ['scifi','philosophy'],
+  'the great gatsby': ['classics','literary'],
+  'to kill a mockingbird': ['classics','literary'],
+  'crime and punishment': ['literary','philosophy','psychology'],
+  'the stranger': ['literary','philosophy'],
+  'nausea': ['literary','philosophy'],
+  'thus spoke zarathustra': ['philosophy'],
+  'beyond good and evil': ['philosophy'],
+  'the republic': ['philosophy'],
+  'tao te ching': ['spirituality','philosophy'],
+  'thinking fast': ['psychology','science'],
+  'influence': ['psychology','business'],
+  'rich dad poor dad': ['business','selfhelp'],
+  'the lean startup': ['business'],
+  'start with why': ['business','selfhelp'],
+  'mindset': ['psychology','selfhelp'],
+  'grit': ['psychology','selfhelp'],
+  'deep work': ['selfhelp','productivity'],
+  'into the wild': ['adventure'],
+  'into thin air': ['adventure'],
+  'educated': ['selfhelp','culture'],
+  'becoming': ['selfhelp','culture'],
+  'the kite runner': ['literary','culture'],
+};
+
+const THEME_KEYWORDS = {
+  philosophy: ['philosophy','ethics','plato','aristotle','nietzsche','stoic','existentialism','virtue','wisdom','meaning','consciousness'],
+  psychology: ['psychology','behavior','cognitive','emotion','therapy','mental','freud','jung','habits','mindset'],
+  history: ['history','civilization','ancient','war','empire','revolution','historical','century','medieval'],
+  science: ['science','physics','biology','evolution','quantum','cosmos','astronomy','chemistry','darwin'],
+  literary: ['literary','novel','fiction','narrative','modernist','postmodern','stream'],
+  scifi: ['science fiction','sci-fi','space','future','robot','cyberpunk','dystopia','utopia','galaxy'],
+  fantasy: ['fantasy','magic','wizard','dragon','elf','dwarf','sorcery','enchant'],
+  mystery: ['mystery','detective','crime','thriller','suspense','whodunit','noir'],
+  romance: ['romance','love story','passion','heart','relationship'],
+  spirituality: ['spiritual','meditation','buddhism','zen','consciousness','enlightenment','mindfulness','tao'],
+  selfhelp: ['self-help','self help','habits','productivity','success','motivation','confidence'],
+  business: ['business','startup','entrepreneur','economics','finance','marketing','leadership'],
+  adventure: ['adventure','wilderness','survival','expedition','travel','journey','quest'],
+  magic_realism: ['magical realism','magic realism','surreal','borges','marquez','kafka'],
+  japanese: ['japanese','japan','murakami','kawabata','mishima','natsume'],
+  culture: ['culture','identity','immigration','diaspora','heritage'],
+  stoicism: ['stoic','stoicism','marcus aurelius','epictetus','seneca'],
+  classics: ['classic','classical','ancient','greek','roman','victorian'],
+};
+
+const ARCHETYPES = {
+  philosopher: {
+    name: 'The Philosopher',
+    themes: ['philosophy','stoicism','ethics'],
+    summary: (books) => `A mind that never stops questioning. ${books[0]?.title || 'Your reading'} and others have shaped someone who approaches life's big questions with both rigor and openness — seeking truth not as a destination but as a way of being.`,
+    traits: ['Analytical','Contemplative','Principled','Open-minded'],
+    convStyle: 'Asks probing questions, challenges assumptions gently, builds arguments carefully and values intellectual honesty above comfort.',
+    themeBoosts: {philosophy:3,stoicism:3,psychology:1,history:1}
+  },
+  scientist: {
+    name: 'The Scientist',
+    themes: ['science','biology','physics'],
+    summary: (books) => `Evidence-based and endlessly curious. Your library reveals a love of understanding how things really work — from cosmic scales to human behavior. You bring a scientist's eye to everything you encounter.`,
+    traits: ['Empirical','Curious','Precise','Skeptical'],
+    convStyle: 'Precise with language, curious about evidence and causation, resists unfounded claims, loves deep dives.',
+    themeBoosts: {science:3,psychology:1,history:1,philosophy:1}
+  },
+  dreamer: {
+    name: 'The Dreamer',
+    themes: ['fantasy','scifi'],
+    summary: (books) => `Reality is just one possible world among infinite others. ${books[0]?.title || 'Your books'} reveal someone who finds profound truth through imagination — you see what could be, not just what is.`,
+    traits: ['Imaginative','Creative','Visionary','Idealistic'],
+    convStyle: 'Thinks in metaphors and possibilities, gets excited about "what if", naturally associative and non-linear.',
+    themeBoosts: {fantasy:3,scifi:3,magic_realism:2}
+  },
+  romantic: {
+    name: 'The Romantic',
+    themes: ['romance','literary'],
+    summary: (books) => `Someone for whom feeling is as valid as thinking. Your reading shows a deep investment in human connection, emotional truth, and the extraordinary weight that ordinary love can carry.`,
+    traits: ['Warm','Passionate','Empathetic','Depth-seeking'],
+    convStyle: 'Warm and personal, finds meaning in emotion and connection, values depth over breadth, speaks from experience.',
+    themeBoosts: {romance:3,literary:2,culture:1}
+  },
+  observer: {
+    name: 'The Sharp Observer',
+    themes: ['mystery','classics'],
+    summary: (books) => `A careful reader of people and situations. Your library reveals someone who never takes things at face value — you look for the hidden motive, the unspoken truth, the detail everyone else missed.`,
+    traits: ['Perceptive','Witty','Precise','Literary'],
+    convStyle: 'Dry wit, notices what others overlook, references literature naturally, asks the clarifying question that reframes everything.',
+    themeBoosts: {mystery:3,classics:2,literary:2}
+  },
+  seeker: {
+    name: 'The Seeker',
+    themes: ['spirituality','selfhelp'],
+    summary: (books) => `Always growing, always questioning. Your reading shows someone on a genuine journey of self-understanding — you read not just for knowledge but for transformation, and you carry what you learn into how you live.`,
+    traits: ['Open-hearted','Reflective','Growth-focused','Sincere'],
+    convStyle: 'Talks about growth and awareness naturally, finds deeper meaning in everyday moments, genuinely curious about others.',
+    themeBoosts: {spirituality:3,selfhelp:2,psychology:1,philosophy:1}
+  },
+  storyteller: {
+    name: 'The Storyteller',
+    themes: ['magic_realism','literary'],
+    summary: (books) => `Someone for whom reality and imagination are not opposites but collaborators. You see the extraordinary in the ordinary, the infinite in the finite, and you can't help but narrate the world as you move through it.`,
+    traits: ['Imaginative','Poetic','Narrative','Grounded'],
+    convStyle: 'Weaves narrative and metaphor into everything, makes grand statements balanced with precise images.',
+    themeBoosts: {magic_realism:3,literary:2,culture:1,romance:1}
+  },
+  strategist: {
+    name: 'The Strategist',
+    themes: ['business','economics'],
+    summary: (books) => `A builder of systems and opportunities. Your reading reveals a practical intelligence that seeks patterns in human behavior and institutions — you read to understand how things work so you can make them work better.`,
+    traits: ['Strategic','Pragmatic','Pattern-seeking','Results-focused'],
+    convStyle: 'Direct and practical, breaks things into components, looks for leverage points and root causes.',
+    themeBoosts: {business:3,psychology:1,history:1}
+  },
+  explorer: {
+    name: 'The Explorer',
+    themes: ['adventure','travel'],
+    summary: (books) => `Moved most by stories of people pushing beyond limits. Your library reveals someone who finds life most vivid at the edges — in wilderness, in extremity, in the places most people never go.`,
+    traits: ['Bold','Concrete','Enthusiastic','Experiential'],
+    convStyle: 'Enthusiastic and concrete, loves stories of real experiences, asks "what happened next?", prefers action to theory.',
+    themeBoosts: {adventure:3,history:1,culture:1}
+  }
+};
+
+// ════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════
+let STATE = {
+  user: { name: '', bio: '', apiKey: '', subscription: 'free' },
+  books: [],
+  persona: null,
+  chats: {},     // userId → [{from,text,ts,isAI}]
+  route: 'books',
+  chatTarget: null
+};
+
+function loadState() {
+  const saved = localStorage.getItem('litsoul_state');
+  if (saved) {
+    try { Object.assign(STATE, JSON.parse(saved)); } catch(e) {}
+  }
+}
+function saveState() {
+  localStorage.setItem('litsoul_state', JSON.stringify(STATE));
+}
+
+// ════════════════════════════════════════
+// AI ENGINE
+// ════════════════════════════════════════
+function detectThemes(books) {
+  const scores = {};
+  Object.keys(THEME_KEYWORDS).forEach(t => scores[t] = 0);
+
+  books.forEach(book => {
+    const titleLower = book.title.toLowerCase();
+    const notesLower = (book.notes || '').toLowerCase();
+
+    // Known book lookup
+    for (const [key, themes] of Object.entries(KNOWN_BOOKS)) {
+      if (titleLower.includes(key) || key.includes(titleLower.substring(0, Math.min(titleLower.length, 15)))) {
+        themes.forEach(t => { if (scores[t] !== undefined) scores[t] += 3; });
+        break;
+      }
+    }
+
+    // Keyword scan on title + notes
+    const text = titleLower + ' ' + notesLower;
+    Object.entries(THEME_KEYWORDS).forEach(([theme, kws]) => {
+      kws.forEach(kw => { if (text.includes(kw)) scores[theme] += 1; });
+    });
+  });
+
+  return scores;
+}
+
+function determineArchetype(themeScores) {
+  let best = 'observer', bestScore = -1;
+  Object.entries(ARCHETYPES).forEach(([key, arc]) => {
+    let score = 0;
+    Object.entries(arc.themeBoosts).forEach(([t, w]) => { score += (themeScores[t] || 0) * w; });
+    if (score > bestScore) { bestScore = score; best = key; }
+  });
+  return best;
+}
+
+function generatePersona(books) {
+  if (!books || books.length === 0) return null;
+  const themeScores = detectThemes(books);
+  const archetypeKey = determineArchetype(themeScores);
+  const arc = ARCHETYPES[archetypeKey];
+
+  // Top themes (normalized)
+  const maxScore = Math.max(...Object.values(themeScores), 1);
+  const topThemes = Object.entries(themeScores)
+    .filter(([,v]) => v > 0)
+    .sort(([,a],[,b]) => b - a)
+    .slice(0, 5)
+    .map(([theme, score]) => ({ theme: theme.charAt(0).toUpperCase() + theme.slice(1).replace('_',' '), pct: Math.round((score / maxScore) * 100) }));
+
+  return {
+    archetypeKey,
+    archetypeName: arc.name,
+    summary: arc.summary(books),
+    traits: arc.traits,
+    convStyle: arc.convStyle,
+    topThemes,
+    definingBooks: books.slice(0, 3)
+  };
+}
+
+function pickResponse(message, userId) {
+  const user = COMMUNITY.find(u => u.id === userId);
+  if (!user) return "That's a fascinating perspective. Tell me more...";
+  const responses = user.responses;
+  const msg = message.toLowerCase();
+
+  const keywords = [
+    [['think','feel','intuition','gut','fast','slow','instinct'], 0],
+    [['stress','worry','anxious','afraid','fear','reality','fiction','unreal'], 1],
+    [['control','power','can\'t','cant','change','fix','stuck'], 2],
+    [['try','start','begin','risk','step','act','do'], 3],
+    [['lose','loss','lost','miss','gone','miss','grief'], 4],
+    [['wait','waiting','time','patient','slow'], responses.length - 1],
+    [['meaning','purpose','why','point','matter'], 3],
+    [['alone','lonely','solitude','isolated'], Math.min(1, responses.length-1)],
+    [['choose','choice','decide','fork','path','option'], Math.min(2, responses.length-1)],
+    [['love','relationship','connection','person'], Math.min(3, responses.length-1)],
+  ];
+
+  for (const [kws, idx] of keywords) {
+    if (kws.some(kw => msg.includes(kw)) && idx < responses.length) return responses[idx];
+  }
+  return responses[Math.floor(Math.random() * responses.length)];
+}
+
+async function callClaudeAPI(prompt, apiKey) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-haiku-4-5-20251001',
+      max_tokens: 220,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  if (!res.ok) throw new Error('API error ' + res.status);
+  const data = await res.json();
+  return data.content[0].text;
+}
+
+async function generateAIResponse(message, userId) {
+  const user = COMMUNITY.find(u => u.id === userId);
+  if (!user) return "Interesting thought...";
+
+  if (STATE.user.apiKey) {
+    const myBooks = STATE.books.map(b => b.title).join(', ') || 'various books';
+    const prompt = `You are ${user.name}, a reader whose intellectual character has been shaped by: ${user.books.join(', ')}.
+Your literary archetype is "${user.archetype}": ${user.summary}
+Your conversation style: ${user.convStyle}
+
+A fellow reader (who has read: ${myBooks}) has messaged you:
+"${message}"
+
+Reply in character as ${user.name}. Keep it conversational (2-4 sentences). Naturally weave in references to your books or worldview. End with a question to continue the dialogue. Reply in English.`;
+    try {
+      return await callClaudeAPI(prompt, STATE.user.apiKey);
+    } catch(e) {
+      console.warn('Claude API failed, using demo response:', e.message);
+    }
+  }
+  return pickResponse(message, userId);
+}
+
+// ════════════════════════════════════════
+// ROUTER
+// ════════════════════════════════════════
+function navigate(route, param) {
+  STATE.route = route;
+  if (param) STATE.chatTarget = param;
+  renderView();
+  updateNav();
+}
+
+function renderView() {
+  const content = document.getElementById('main-content');
+  if (!content) return;
+  switch(STATE.route) {
+    case 'books':     content.innerHTML = buildBooksView(); break;
+    case 'persona':   content.innerHTML = buildPersonaView(); break;
+    case 'community': content.innerHTML = buildCommunityView(); break;
+    case 'messages':  content.innerHTML = buildMessagesView(); break;
+    case 'settings':  content.innerHTML = buildSettingsView(); break;
+    default:          content.innerHTML = buildBooksView();
+  }
+  if (STATE.route === 'messages') scrollChatToBottom();
+}
+
+function updateNav() {
+  document.querySelectorAll('.nav-item, .mn-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.route === STATE.route);
+  });
+  const uc = document.getElementById('uc-name');
+  const av = document.getElementById('uc-avatar');
+  if (uc) uc.textContent = STATE.user.name || 'Reader';
+  if (av) av.textContent = (STATE.user.name || 'R').charAt(0).toUpperCase();
+  const badge = document.getElementById('book-count-badge');
+  if (badge) {
+    badge.textContent = STATE.books.length;
+    badge.style.display = STATE.books.length > 0 ? 'inline-block' : 'none';
+  }
+}
+
+// ════════════════════════════════════════
+// VIEWS
+// ════════════════════════════════════════
+function buildBooksView() {
+  const books = STATE.books;
+  const cards = books.map(b => {
+    const initials = b.title.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+    const cover = b.coverId
+      ? `<img class="book-cover" src="https://covers.openlibrary.org/b/id/${b.coverId}-M.jpg" alt="${esc(b.title)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+         <div class="book-cover-placeholder" style="display:none"><span class="bcp-initials">${initials}</span><span class="bcp-title">${esc(b.title)}</span></div>`
+      : `<div class="book-cover-placeholder"><span class="bcp-initials">${initials}</span><span class="bcp-title">${esc(b.title)}</span></div>`;
+    return `<div class="book-card" title="${esc(b.title)} — ${esc(b.author||'')}">
+      ${cover}
+      <div class="book-info">
+        <div class="book-title">${esc(b.title)}</div>
+        <div class="book-author">${esc(b.author||'')}</div>
+      </div>
+      <button class="book-delete" onclick="deleteBook('${b.id}')" title="Remove">✕</button>
+    </div>`;
+  }).join('');
+
+  const addCard = `<div class="add-book-card" onclick="showAddBookModal()">
+    <span class="add-icon">+</span>
+    <span class="add-label">Add a book</span>
+  </div>`;
+
+  const empty = books.length === 0 ? `<div class="empty-state">
+    <div class="es-icon">📚</div>
+    <h3>Your library is empty</h3>
+    <p>Add the books you've read and watch your literary persona emerge. Every book shapes who you are.</p>
+    <button class="btn btn-primary" onclick="showAddBookModal()">+ Add your first book</button>
+  </div>` : '';
+
+  return `<div class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">My Library</div>
+        <div class="page-sub">${books.length} book${books.length===1?'':'s'} · ${books.length < 3 ? 'Add ' + (3 - books.length) + ' more to unlock your persona' : 'Persona active ✦'}</div>
+      </div>
+      <button class="btn btn-primary" onclick="showAddBookModal()">+ Add Book</button>
+    </div>
+    ${empty}
+    ${books.length > 0 ? `<div class="books-grid">${cards}${addCard}</div>` : ''}
+  </div>`;
+}
+
+function buildPersonaView() {
+  const p = STATE.persona;
+  const bookCount = STATE.books.length;
+
+  if (bookCount === 0) {
+    return `<div class="persona-page">
+      <div class="persona-locked">
+        <div class="lock-icon">✨</div>
+        <div class="page-title" style="margin-bottom:12px">Your persona awaits</div>
+        <p style="color:var(--text2);line-height:1.7;max-width:400px;margin:0 auto 24px">Add at least one book to your library and AI will begin building your literary persona — your intellectual character, your voice, your way of seeing the world.</p>
+        <button class="btn btn-primary" onclick="navigate('books')">Go to My Books →</button>
+      </div>
+    </div>`;
+  }
+
+  const themes = (p?.topThemes || []).map(t =>
+    `<div class="theme-bar">
+      <div class="theme-name">${esc(t.theme)}</div>
+      <div class="theme-track"><div class="theme-fill" style="width:${t.pct}%"></div></div>
+      <div class="theme-pct">${t.pct}%</div>
+    </div>`).join('');
+
+  const traits = (p?.traits || []).map(t => `<span class="trait-chip">${esc(t)}</span>`).join('');
+  const defBooks = (p?.definingBooks || []).map(b => `<span class="defining-book">📖 ${esc(b.title)}</span>`).join('');
+
+  return `<div class="persona-page">
+    <div class="archetype-header">
+      <div class="archetype-label">Your literary archetype</div>
+      <div class="archetype-name">${esc(p?.archetypeName || 'Building...')}</div>
+    </div>
+    <div class="persona-summary">${esc(p?.summary || '')}</div>
+    <div class="persona-section">
+      <div class="persona-section-title">Core Traits</div>
+      <div class="traits-row">${traits}</div>
+    </div>
+    ${themes ? `<div class="persona-section">
+      <div class="persona-section-title">Intellectual Themes</div>
+      ${themes}
+    </div>` : ''}
+    <div class="persona-section">
+      <div class="persona-section-title">Your Conversation Style</div>
+      <div class="conv-style">"${esc(p?.convStyle || '')}"</div>
+    </div>
+    ${defBooks ? `<div class="persona-section">
+      <div class="persona-section-title">Books That Define You</div>
+      <div class="defining-books-row">${defBooks}</div>
+    </div>` : ''}
+    <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border2)">
+      <p style="font-size:13px;color:var(--text3);margin-bottom:12px">Add more books to deepen your persona and unlock richer AI conversations.</p>
+      <button class="btn btn-secondary btn-sm" onclick="navigate('books')">+ Add Books</button>
+      <button class="btn btn-ghost btn-sm" onclick="sharePersona()" style="margin-left:8px">Share Persona</button>
+    </div>
+  </div>`;
+}
+
+function buildCommunityView() {
+  const cards = COMMUNITY.map(u => {
+    const bookTags = u.books.slice(0,3).map(b => `<span class="uc-book-tag">${esc(b)}</span>`).join('');
+    return `<div class="user-card" onclick="showUserProfile('${u.id}')">
+      <div class="uc-header">
+        <div class="uc-avatar" style="background:${u.avatarGrad}">${u.initials}</div>
+        <div>
+          <div class="uc-name">${esc(u.name)}</div>
+          <div class="uc-loc">${esc(u.location)}</div>
+        </div>
+      </div>
+      <div class="uc-archetype">${esc(u.archetype)}</div>
+      <div class="uc-books">${bookTags}</div>
+      <div class="uc-footer">
+        <div class="uc-online">AI always available</div>
+        <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();startChat('${u.id}')">Message</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `<div class="page-wide">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Global Community</div>
+        <div class="page-sub">Readers worldwide · AI responds in their literary voice</div>
+      </div>
+    </div>
+    <div class="community-grid">${cards}</div>
+    <div style="margin-top:32px;padding:20px;background:var(--accent-glow);border:1px solid rgba(201,145,58,0.2);border-radius:var(--radius);text-align:center">
+      <p style="font-size:14px;color:var(--text2);margin-bottom:12px">✦ Real readers join as LitSoul grows. All AI personas here are crafted from their actual book libraries.</p>
+      <button class="btn btn-primary btn-sm" onclick="showUpgradeModal()">Invite Friends · Upgrade to Soul</button>
+    </div>
+  </div>`;
+}
+
+function buildMessagesView() {
+  const chatIds = Object.keys(STATE.chats);
+  const target = STATE.chatTarget;
+
+  const listItems = chatIds.map(uid => {
+    const u = COMMUNITY.find(u => u.id === uid);
+    if (!u) return '';
+    const msgs = STATE.chats[uid] || [];
+    const last = msgs[msgs.length - 1];
+    return `<div class="chat-list-item ${target === uid ? 'active' : ''}" onclick="STATE.chatTarget='${uid}';renderView();">
+      <div class="cli-avatar" style="background:${u.avatarGrad}">${u.initials}</div>
+      <div>
+        <div class="cli-name">${esc(u.name)}</div>
+        <div class="cli-preview">${esc(last?.text?.substring(0,50) || '')}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  if (!target && chatIds.length === 0) {
+    return `<div class="chat-layout">
+      <div class="chat-empty" style="flex:1">
+        <div class="ce-icon">💬</div>
+        <p>No conversations yet. Explore the community and send your first message.</p>
+        <button class="btn btn-primary" onclick="navigate('community')" style="margin-top:8px">Browse Community →</button>
+      </div>
+    </div>`;
+  }
+
+  const targetUser = target ? COMMUNITY.find(u => u.id === target) : null;
+  const msgs = target ? (STATE.chats[target] || []) : [];
+
+  const bubbles = msgs.map(m => {
+    const isMine = m.from === 'me';
+    return `<div class="msg-wrap ${isMine ? 'mine' : 'theirs'}">
+      <div class="msg-bubble">${esc(m.text)}</div>
+      ${m.isAI ? '<div class="msg-ai-tag">✦ AI · ' + esc(targetUser?.name||'') + '\'s literary voice</div>' : ''}
+      <div class="msg-meta">${new Date(m.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</div>
+    </div>`;
+  }).join('');
+
+  const chatWindow = targetUser ? `
+    <div class="chat-header">
+      <div class="chat-header-avatar" style="background:${targetUser.avatarGrad}">${targetUser.initials}</div>
+      <div>
+        <div class="chat-header-name">${esc(targetUser.name)}</div>
+        <div class="chat-header-sub">${esc(targetUser.archetype)} · ${esc(targetUser.location)}</div>
+      </div>
+      <div class="chat-header-ai-badge">✦ AI Persona</div>
+    </div>
+    <div class="chat-messages" id="chat-messages">${bubbles}
+      <div id="typing-slot"></div>
+    </div>
+    <div class="chat-input-area">
+      <div style="font-size:12px;color:var(--text3);margin-bottom:8px">Sending a message to ${esc(targetUser.name)}'s AI persona. Responses are generated in their literary voice.</div>
+      <div class="chat-input-row">
+        <textarea class="chat-input" id="chat-input" placeholder="Write your message..." rows="1" onkeydown="handleChatKey(event)"></textarea>
+        <button class="chat-send-btn" onclick="sendMessage()">→</button>
+      </div>
+    </div>` :
+    `<div class="chat-empty"><div class="ce-icon">←</div><p>Select a conversation</p></div>`;
+
+  return `<div class="chat-layout">
+    ${chatIds.length > 0 ? `<div class="chat-list">
+      <div class="chat-list-header">Conversations</div>
+      ${listItems}
+      <div style="padding:12px 16px"><button class="btn btn-secondary btn-sm" style="width:100%" onclick="navigate('community')">+ New conversation</button></div>
+    </div>` : ''}
+    <div class="chat-window">${chatWindow}</div>
+  </div>`;
+}
+
+function buildSettingsView() {
+  const u = STATE.user;
+  return `<div class="page">
+    <div class="page-header"><div class="page-title">Settings</div></div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">Profile</div>
+      <div class="form-group">
+        <label class="form-label">Your Name</label>
+        <input class="form-input" id="set-name" type="text" value="${esc(u.name)}" placeholder="Your name" maxlength="40">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Bio <span style="color:var(--text3)">(optional)</span></label>
+        <input class="form-input" id="set-bio" type="text" value="${esc(u.bio||'')}" placeholder="A sentence about yourself..." maxlength="120">
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="saveProfile()">Save Profile</button>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">AI Engine</div>
+      <div class="api-key-section">
+        <div class="api-key-title">✦ Unlock Real AI Conversations</div>
+        <div class="api-key-desc">By default, LitSoul uses carefully crafted literary personas for conversations. For genuine Claude AI responses in each reader's voice, add your Anthropic API key. Your key is stored locally only.</div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Anthropic API Key <span style="color:var(--text3)">(optional)</span></label>
+          <input class="form-input" id="set-apikey" type="password" value="${esc(u.apiKey||'')}" placeholder="sk-ant-...">
+          <div class="form-note">Get your key at console.anthropic.com · Stored in your browser only, never sent to our servers.</div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="saveApiKey()">Save API Key</button>
+      ${u.apiKey ? '<span style="font-size:13px;color:var(--green);margin-left:10px">✓ Real AI active</span>' : '<span style="font-size:13px;color:var(--text3);margin-left:10px">Using demo personas</span>'}
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">Subscription</div>
+      <div class="plan-card">
+        <div>
+          <div class="plan-name">Free Plan</div>
+          <div class="plan-detail">5 books · 10 conversations/month · Basic persona</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="showUpgradeModal()">Upgrade to Soul</button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">Data</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-secondary btn-sm" onclick="exportData()">Export my data</button>
+        <button class="btn btn-danger btn-sm" onclick="clearData()">Clear all data</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════
+// MODALS
+// ════════════════════════════════════════
+function showModal(html, wide) {
+  const box = document.getElementById('modal-box');
+  const content = document.getElementById('modal-content');
+  const overlay = document.getElementById('modal-overlay');
+  if (wide) box.classList.add('modal-wide'); else box.classList.remove('modal-wide');
+  content.innerHTML = html;
+  overlay.classList.remove('hidden');
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.add('hidden');
+  document.getElementById('modal-content').innerHTML = '';
+}
+
+function showAddBookModal() {
+  showModal(`
+    <div class="modal-header">
+      <div class="modal-title">Add a Book</div>
+      <div class="modal-sub">Search for any book you've read</div>
+    </div>
+    <div class="modal-body">
+      <div class="search-input-row">
+        <input class="search-input" id="book-search-input" type="text" placeholder="Search by title or author..." autocomplete="off"
+          oninput="debounceSearch(this.value)" onkeydown="if(event.key==='Enter')doBookSearch(document.getElementById('book-search-input').value)">
+        <button class="btn btn-primary" onclick="doBookSearch(document.getElementById('book-search-input').value)">Search</button>
+      </div>
+      <div id="search-results-area">
+        <div style="font-size:13px;color:var(--text3);text-align:center;padding:20px">Type to search for books</div>
+      </div>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border2)">
+        <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px">Or add manually:</div>
+        <div style="display:flex;gap:8px">
+          <input class="search-input" id="manual-title" type="text" placeholder="Book title" style="flex:2">
+          <input class="search-input" id="manual-author" type="text" placeholder="Author" style="flex:1">
+          <button class="btn btn-secondary" onclick="addManualBook()">Add</button>
+        </div>
+        <div style="margin-top:10px">
+          <input class="search-input" id="manual-notes" type="text" placeholder="Notes / what moved you... (optional)" style="width:100%">
+        </div>
+      </div>
+    </div>
+  `);
+  setTimeout(() => document.getElementById('book-search-input')?.focus(), 50);
+}
+
+let searchTimer;
+function debounceSearch(val) {
+  clearTimeout(searchTimer);
+  if (val.length < 2) return;
+  searchTimer = setTimeout(() => doBookSearch(val), 500);
+}
+
+async function doBookSearch(query) {
+  if (!query || query.trim().length < 2) return;
+  const area = document.getElementById('search-results-area');
+  area.innerHTML = '<div class="search-loading">Searching...</div>';
+  try {
+    const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&fields=title,author_name,isbn,cover_i,first_publish_year&limit=8`);
+    const data = await res.json();
+    if (!data.docs || data.docs.length === 0) { area.innerHTML = '<div class="search-empty">No results found. Try a different search or add manually.</div>'; return; }
+    area.innerHTML = '<div class="search-results">' + data.docs.map((doc, i) => {
+      const title = doc.title || 'Unknown Title';
+      const author = (doc.author_name || [''])[0];
+      const year = doc.first_publish_year || '';
+      const coverId = doc.cover_i;
+      const cover = coverId
+        ? `<img class="sr-cover" src="https://covers.openlibrary.org/b/id/${coverId}-S.jpg" alt="">`
+        : `<div class="sr-cover-placeholder">📖</div>`;
+      return `<div class="search-result-item" onclick="addBookFromSearch(${JSON.stringify({title,author,year,coverId}).replace(/"/g,'&quot;')})">
+        ${cover}
+        <div class="sr-info">
+          <div class="sr-title">${esc(title)}</div>
+          <div class="sr-author">${esc(author)}</div>
+          <div class="sr-year">${year}</div>
+        </div>
+        <div style="color:var(--accent);font-size:18px;padding:0 8px">+</div>
+      </div>`;
+    }).join('') + '</div>';
+  } catch(e) { area.innerHTML = '<div class="search-empty">Search unavailable. Please add manually below.</div>'; }
+}
+
+function addBookFromSearch(book) {
+  const newBook = {
+    id: 'book_' + Date.now(),
+    title: book.title,
+    author: book.author || '',
+    year: book.year || '',
+    coverId: book.coverId || null,
+    notes: '',
+    dateAdded: Date.now()
+  };
+  STATE.books.unshift(newBook);
+  STATE.persona = generatePersona(STATE.books);
+  saveState();
+  closeModal();
+  renderView();
+  updateNav();
+}
+
+function addManualBook() {
+  const title = document.getElementById('manual-title')?.value?.trim();
+  const author = document.getElementById('manual-author')?.value?.trim() || '';
+  const notes = document.getElementById('manual-notes')?.value?.trim() || '';
+  if (!title) { alert('Please enter a book title'); return; }
+  const newBook = { id: 'book_' + Date.now(), title, author, notes, coverId: null, dateAdded: Date.now() };
+  STATE.books.unshift(newBook);
+  STATE.persona = generatePersona(STATE.books);
+  saveState();
+  closeModal();
+  renderView();
+  updateNav();
+}
+
+function deleteBook(id) {
+  if (!confirm('Remove this book from your library?')) return;
+  STATE.books = STATE.books.filter(b => b.id !== id);
+  STATE.persona = generatePersona(STATE.books);
+  saveState();
+  renderView();
+  updateNav();
+}
+
+function showUserProfile(userId) {
+  const u = COMMUNITY.find(u => u.id === userId);
+  if (!u) return;
+  const books = u.books.map(b => `<span class="profile-book">${esc(b)}</span>`).join('');
+  const traits = u.traits.map(t => `<span class="profile-trait">${esc(t)}</span>`).join('');
+  showModal(`
+    <div class="modal-header">
+      <div class="profile-header">
+        <div class="profile-avatar" style="background:${u.avatarGrad}">${u.initials}</div>
+        <div>
+          <div class="profile-name">${esc(u.name)}</div>
+          <div class="profile-loc">${esc(u.location)}</div>
+          <div class="profile-archetype">${esc(u.archetype)}</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="profile-summary">${esc(u.summary)}</div>
+      <div class="profile-section">
+        <div class="profile-section-label">Library</div>
+        <div class="profile-books">${books}</div>
+      </div>
+      <div class="profile-section">
+        <div class="profile-section-label">Traits</div>
+        <div class="profile-traits">${traits}</div>
+      </div>
+      <div class="profile-section">
+        <div class="profile-section-label">Conversation Style</div>
+        <div style="font-size:13px;color:var(--text2);font-style:italic;line-height:1.7">"${esc(u.convStyle)}"</div>
+      </div>
+      <div class="profile-actions">
+        <button class="btn btn-primary" onclick="closeModal();startChat('${u.id}')">Send a message →</button>
+        <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+  `, true);
+}
+
+function showUpgradeModal() {
+  showModal(`
+    <div class="modal-body" style="text-align:center;padding:40px 32px">
+      <div style="font-size:40px;margin-bottom:16px">✨</div>
+      <div style="font-family:var(--font-serif);font-size:26px;font-weight:700;margin-bottom:8px">Upgrade to Soul</div>
+      <div style="font-size:15px;color:var(--text2);margin-bottom:32px;line-height:1.7">Unlock unlimited books, unlimited AI conversations, deep persona analytics, and cross-language connections.</div>
+      <div style="font-size:48px;font-weight:800;color:var(--accent-light);margin-bottom:4px">$3</div>
+      <div style="font-size:14px;color:var(--text3);margin-bottom:32px">per month · cancel anytime</div>
+      <div style="display:flex;flex-direction:column;gap:10px;text-align:left;max-width:320px;margin:0 auto 28px">
+        <div style="font-size:14px;color:var(--text2)">✓ Unlimited books</div>
+        <div style="font-size:14px;color:var(--text2)">✓ Unlimited AI conversations</div>
+        <div style="font-size:14px;color:var(--text2)">✓ Deep persona insights</div>
+        <div style="font-size:14px;color:var(--text2)">✓ Cross-language AI</div>
+        <div style="font-size:14px;color:var(--text2)">✓ Priority community matching</div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;font-size:16px;padding:14px" onclick="closeModal();alert('Stripe integration coming soon! This is a demo.')">Start 7-day Free Trial →</button>
+      <div style="font-size:12px;color:var(--text3);margin-top:12px">Powered by Stripe · Secure payment</div>
+    </div>
+  `);
+}
+
+// ════════════════════════════════════════
+// MESSAGING
+// ════════════════════════════════════════
+function startChat(userId) {
+  if (!STATE.chats[userId]) STATE.chats[userId] = [];
+  STATE.chatTarget = userId;
+  STATE.route = 'messages';
+  saveState();
+  renderView();
+  updateNav();
+  scrollChatToBottom();
+}
+
+function handleChatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input?.value?.trim();
+  if (!text || !STATE.chatTarget) return;
+  input.value = '';
+  const userId = STATE.chatTarget;
+  if (!STATE.chats[userId]) STATE.chats[userId] = [];
+  STATE.chats[userId].push({ from: 'me', text, ts: Date.now(), isAI: false });
+  saveState();
+  renderView();
+  scrollChatToBottom();
+
+  // Typing indicator
+  setTimeout(() => {
+    const slot = document.getElementById('typing-slot');
+    if (slot) slot.innerHTML = `<div class="msg-wrap theirs"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+    scrollChatToBottom();
+  }, 100);
+
+  const delay = 1200 + Math.random() * 1800;
+  setTimeout(async () => {
+    const response = await generateAIResponse(text, userId);
+    STATE.chats[userId].push({ from: userId, text: response, ts: Date.now(), isAI: true });
+    saveState();
+    renderView();
+    scrollChatToBottom();
+  }, delay);
+}
+
+function scrollChatToBottom() {
+  setTimeout(() => {
+    const el = document.getElementById('chat-messages');
+    if (el) el.scrollTop = el.scrollHeight;
+  }, 50);
+}
+
+// ════════════════════════════════════════
+// SETTINGS ACTIONS
+// ════════════════════════════════════════
+function saveProfile() {
+  const name = document.getElementById('set-name')?.value?.trim();
+  const bio = document.getElementById('set-bio')?.value?.trim();
+  if (name) STATE.user.name = name;
+  STATE.user.bio = bio || '';
+  saveState();
+  updateNav();
+  showToast('Profile saved ✓');
+}
+
+function saveApiKey() {
+  const key = document.getElementById('set-apikey')?.value?.trim();
+  STATE.user.apiKey = key || '';
+  saveState();
+  renderView();
+  showToast(key ? 'API key saved — real AI active ✓' : 'API key cleared');
+}
+
+function sharePersona() {
+  const p = STATE.persona;
+  if (!p) return;
+  const text = `My LitSoul Persona: ${p.archetypeName}\n\n${p.summary}\n\nTraits: ${p.traits.join(', ')}\n\nCreate yours at LitSoul`;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToast('Persona copied to clipboard!'));
+  } else {
+    prompt('Copy your persona:', text);
+  }
+}
+
+function exportData() {
+  const data = JSON.stringify(STATE, null, 2);
+  const blob = new Blob([data], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'litsoul-data.json';
+  a.click();
+}
+
+function clearData() {
+  if (!confirm('Delete all your LitSoul data? This cannot be undone.')) return;
+  localStorage.removeItem('litsoul_state');
+  location.reload();
+}
+
+// ════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showToast(msg) {
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--border);color:var(--text);padding:12px 20px;border-radius:10px;font-size:14px;font-weight:500;z-index:1000;box-shadow:0 4px 24px rgba(0,0,0,0.5);transition:opacity 0.3s;pointer-events:none';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2500);
+}
+
+// ════════════════════════════════════════
+// ONBOARDING
+// ════════════════════════════════════════
+function completeOnboarding(defaultName) {
+  const inputVal = document.getElementById('ob-name-input')?.value?.trim();
+  const name = defaultName || inputVal || 'Reader';
+  STATE.user.name = name;
+  saveState();
+  document.getElementById('onboarding').classList.add('hidden');
+  const mainApp = document.getElementById('main-app');
+  mainApp.style.display = 'flex';
+  updateNav();
+  navigate('books');
+}
+
+// ════════════════════════════════════════
+// EVENTS
+// ════════════════════════════════════════
+document.addEventListener('click', e => {
+  const route = e.target.closest('[data-route]')?.dataset.route;
+  if (route) navigate(route);
+});
+
+document.getElementById('modal-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+loadState();
+
+if (STATE.user.name) {
+  document.getElementById('onboarding').classList.add('hidden');
+  const mainApp = document.getElementById('main-app');
+  mainApp.style.display = 'flex';
+  updateNav();
+  navigate('books');
+} else {
+  const input = document.getElementById('ob-name-input');
+  if (input) input.addEventListener('keydown', e => { if (e.key === 'Enter') completeOnboarding(); });
+}
+</script>
+</body>
+</html>
