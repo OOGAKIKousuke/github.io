@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>書店在庫評価ツール</title>
+  <link rel="stylesheet" href="bookstore-inventory.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div>
+      <h1 class="app-title">書店在庫評価ツール</h1>
+      <p class="app-subtitle">ロングテール分析 &amp; 動き出し検知（CUSUM法）</p>
+    </div>
+    <div class="header-actions">
+      <label class="btn btn-primary" for="csv-file">
+        &#128194; CSVを読み込む
+        <input type="file" id="csv-file" accept=".csv" hidden>
+      </label>
+      <button class="btn btn-secondary" id="btn-sample">サンプルデータ</button>
+      <button class="btn btn-ghost" id="btn-template">テンプレートDL</button>
+    </div>
+  </div>
+</header>
+
+<!-- 初期画面 -->
+<div id="empty-state" class="empty-state">
+  <div class="empty-card">
+    <div class="empty-icon">&#128218;</div>
+    <h2>CSVデータを読み込んでください</h2>
+    <p>POS・在庫システムからエクスポートしたCSVをアップロードするか、<br>サンプルデータで動作を確認できます。</p>
+    <div class="empty-actions">
+      <label class="btn btn-primary btn-lg" for="csv-file2">
+        &#128194; CSVをアップロード
+        <input type="file" id="csv-file2" accept=".csv" hidden>
+      </label>
+      <button class="btn btn-secondary btn-lg" id="btn-sample2">サンプルデータを見る</button>
+    </div>
+    <details class="csv-format">
+      <summary>必要なCSVフォーマット</summary>
+      <pre>isbn,title,genre,date,sales,inventory,price
+9784001234,書名A,文芸,2026-04-01,2,15,1650
+9784001234,書名A,文芸,2026-04-02,3,12,1650
+9784001235,書名B,ビジネス,2026-04-01,0,5,1760
+...</pre>
+      <p class="format-note">※ date列はYYYY-MM-DD形式。inventory列は日末在庫冊数。</p>
+    </details>
+  </div>
+</div>
+
+<!-- 分析画面 -->
+<div id="app" class="app hidden">
+  <nav class="tab-nav">
+    <button class="tab active" data-tab="dashboard">ダッシュボード</button>
+    <button class="tab" data-tab="longtail">ロングテール分析</button>
+    <button class="tab tab-alert" data-tab="movement">
+      動き出し検知
+      <span class="badge badge-red" id="movement-count">0</span>
+    </button>
+    <button class="tab" data-tab="evaluation">在庫評価一覧</button>
+  </nav>
+
+  <!-- ── ダッシュボード ── -->
+  <div class="panel" id="panel-dashboard">
+    <div class="kpi-row" id="kpi-row"></div>
+    <div class="dash-grid">
+      <div class="card">
+        <h3 class="card-title">売上集中度（パレート）</h3>
+        <canvas id="chart-mini-pareto" height="220"></canvas>
+      </div>
+      <div class="card">
+        <h3 class="card-title">ジャンル別健全性スコア</h3>
+        <canvas id="chart-genre" height="220"></canvas>
+      </div>
+      <div class="card urgent-card">
+        <h3 class="card-title">
+          緊急発注リスト
+          <span class="badge badge-red" id="urgent-count">0</span>
+        </h3>
+        <div id="urgent-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ロングテール分析 ── -->
+  <div class="panel hidden" id="panel-longtail">
+    <div class="card">
+      <h3 class="card-title">売上パレート分析（ABC分類）</h3>
+      <div class="pareto-stats" id="pareto-stats"></div>
+      <div class="chart-wrap">
+        <canvas id="chart-pareto" height="300"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="card-title">タイトル別ABC分類</h3>
+      <div class="table-controls">
+        <div class="filter-chips" id="abc-filters">
+          <button class="chip active" data-abc="all">全て</button>
+          <button class="chip" data-abc="A">A（主力）</button>
+          <button class="chip" data-abc="B">B（準主力）</button>
+          <button class="chip" data-abc="C">C（テール）</button>
+          <button class="chip chip-alert" data-abc="C-moving">&#128293; テール動き出し</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="longtail-table"></div>
+    </div>
+  </div>
+
+  <!-- ── 動き出し検知 ── -->
+  <div class="panel hidden" id="panel-movement">
+    <div class="movement-header card">
+      <div class="movement-desc">
+        <strong>CUSUM法</strong>による統計的異変検知：直近<span id="lbl-recent">7</span>日間の売上が
+        過去<span id="lbl-baseline">28</span>日間の平均を統計的に上回っているタイトルを検出します。
+        ロングテール（C分類）での検出が特に重要です。
+      </div>
+      <div class="movement-setting">
+        <label>目標在庫日数
+          <input type="number" id="target-days" value="14" min="7" max="30" class="num-input">日
+        </label>
+      </div>
+    </div>
+    <div id="movement-alerts"></div>
+  </div>
+
+  <!-- ── 在庫評価一覧 ── -->
+  <div class="panel hidden" id="panel-evaluation">
+    <div class="card">
+      <div class="table-controls">
+        <input type="text" id="search-box" placeholder="&#128269; 書名・ISBNで絞り込み" class="search-box">
+        <select id="genre-select" class="select-input"></select>
+        <select id="sort-select" class="select-input">
+          <option value="urgency">緊急度順</option>
+          <option value="sales-desc">売上多い順</option>
+          <option value="turnover">回転率順</option>
+          <option value="stock-asc">在庫少ない順</option>
+          <option value="dead">死に筋優先</option>
+        </select>
+      </div>
+      <div class="table-wrap" id="eval-table"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="bookstore-inventory.js"></script>
+</body>
+</html>
