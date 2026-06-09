@@ -1,0 +1,364 @@
+name: IKIGAI SHELF — Daily SNS Content Reminder
+
+on:
+  # Runs every day at 08:00 JST (23:00 UTC previous day)
+  schedule:
+    - cron: '0 23 * * *'
+
+  # Manual trigger for testing or ad-hoc reminders
+  workflow_dispatch:
+    inputs:
+      day_number:
+        description: 'Content day number to post (1-30). Leave empty to auto-detect from campaign start.'
+        required: false
+        type: string
+      preview_mode:
+        description: 'Preview only — create issue but do not mark as urgent'
+        required: false
+        type: boolean
+        default: false
+
+# Permissions needed to create issues
+permissions:
+  issues: write
+  contents: read
+
+env:
+  CAMPAIGN_START_DATE: '2025-07-01'   # Update this when launching the campaign
+  APP_URL: 'https://frolicking-sunshine-69a21d.netlify.app/'
+  CALENDAR_PATH: 'marketing/content-calendar.json'
+
+jobs:
+  generate-daily-reminder:
+    name: Generate & Post Daily SNS Content Reminder
+    runs-on: ubuntu-latest
+
+    steps:
+      # ─────────────────────────────────────────────────
+      # Step 1: Checkout repository
+      # ─────────────────────────────────────────────────
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ─────────────────────────────────────────────────
+      # Step 2: Setup Node.js
+      # ─────────────────────────────────────────────────
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # ─────────────────────────────────────────────────
+      # Step 3: Calculate today's campaign day
+      # ─────────────────────────────────────────────────
+      - name: Calculate campaign day
+        id: campaign-day
+        run: |
+          # Allow manual override
+          if [ -n "${{ github.event.inputs.day_number }}" ]; then
+            DAY_NUMBER="${{ github.event.inputs.day_number }}"
+            echo "Using manual day number: $DAY_NUMBER"
+          else
+            # Calculate days since campaign start
+            START_DATE="${CAMPAIGN_START_DATE}"
+            TODAY=$(date -u +"%Y-%m-%d")
+            START_EPOCH=$(date -d "$START_DATE" +%s 2>/dev/null || date -j -f "%Y-%m-%d" "$START_DATE" +%s)
+            TODAY_EPOCH=$(date -d "$TODAY" +%s 2>/dev/null || date -j -f "%Y-%m-%d" "$TODAY" +%s)
+            DIFF_DAYS=$(( (TODAY_EPOCH - START_EPOCH) / 86400 + 1 ))
+
+            if [ "$DIFF_DAYS" -lt 1 ] || [ "$DIFF_DAYS" -gt 30 ]; then
+              echo "Campaign day $DIFF_DAYS is out of range (1-30). Using Day 1 as fallback."
+              DAY_NUMBER=1
+              echo "out_of_range=true" >> "$GITHUB_OUTPUT"
+            else
+              DAY_NUMBER=$DIFF_DAYS
+              echo "out_of_range=false" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+          echo "day_number=$DAY_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "today=$(date -u +"%Y年%m月%d日")" >> "$GITHUB_OUTPUT"
+          echo "today_iso=$(date -u +"%Y-%m-%d")" >> "$GITHUB_OUTPUT"
+          echo "Campaign Day: $DAY_NUMBER"
+
+      # ─────────────────────────────────────────────────
+      # Step 4: Read content calendar
+      # ─────────────────────────────────────────────────
+      - name: Read content for today
+        id: content
+        run: |
+          DAY="${{ steps.campaign-day.outputs.day_number }}"
+          CALENDAR="${CALENDAR_PATH}"
+
+          if [ ! -f "$CALENDAR" ]; then
+            echo "ERROR: Calendar file not found at $CALENDAR"
+            exit 1
+          fi
+
+          # Use Node.js to safely extract content from JSON
+          node -e "
+            const fs = require('fs');
+            const calendar = JSON.parse(fs.readFileSync('$CALENDAR', 'utf8'));
+            const day = calendar.days.find(d => d.day === $DAY);
+
+            if (!day) {
+              console.error('Day $DAY not found in calendar');
+              process.exit(1);
+            }
+
+            // Write each field to a temp file to avoid shell escaping issues
+            fs.writeFileSync('/tmp/x_post.txt', day.x_post);
+            fs.writeFileSync('/tmp/ig_caption.txt', day.instagram_caption);
+            fs.writeFileSync('/tmp/pillar.txt', day.pillar);
+            fs.writeFileSync('/tmp/theme.txt', day.theme);
+            fs.writeFileSync('/tmp/note_title.txt', day.note_title || '');
+
+            console.log('Content extracted successfully for Day $DAY: ' + day.theme);
+          "
+
+          # Export to GitHub output using heredoc (safe for multi-line)
+          echo "pillar=$(cat /tmp/pillar.txt)" >> "$GITHUB_OUTPUT"
+          echo "theme=$(cat /tmp/theme.txt)" >> "$GITHUB_OUTPUT"
+
+          # Check if note article is needed
+          NOTE_TITLE=$(cat /tmp/note_title.txt)
+          if [ -n "$NOTE_TITLE" ]; then
+            echo "has_note=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_note=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # ─────────────────────────────────────────────────
+      # Step 5: Generate full issue body with Node.js
+      # ─────────────────────────────────────────────────
+      - name: Generate issue body
+        id: issue-body
+        run: |
+          DAY="${{ steps.campaign-day.outputs.day_number }}"
+          TODAY="${{ steps.campaign-day.outputs.today }}"
+          TODAY_ISO="${{ steps.campaign-day.outputs.today_iso }}"
+          THEME="${{ steps.content.outputs.theme }}"
+          PILLAR="${{ steps.content.outputs.pillar }}"
+          HAS_NOTE="${{ steps.content.outputs.has_note }}"
+          PREVIEW="${{ github.event.inputs.preview_mode }}"
+          OUT_OF_RANGE="${{ steps.campaign-day.outputs.out_of_range }}"
+          APP_URL="${APP_URL}"
+
+          node -e "
+            const fs = require('fs');
+            const day = JSON.parse(require('child_process').execSync('node -e \"const c=require(\\'./${CALENDAR_PATH}\\');const d=c.days.find(x=>x.day===${DAY});process.stdout.write(JSON.stringify(d))\"').toString());
+            const xPost = fs.readFileSync('/tmp/x_post.txt', 'utf8');
+            const igCaption = fs.readFileSync('/tmp/ig_caption.txt', 'utf8');
+            const noteTitle = fs.readFileSync('/tmp/note_title.txt', 'utf8').trim();
+
+            const xCharCount = xPost.length;
+            const igCharCount = igCaption.length;
+            const igHashtags = (igCaption.match(/#[\w　-鿿]+/g) || []);
+
+            const pillarEmoji = {
+              'IKIGAI教育': '🎓',
+              '日々の振り返りプロンプト': '💭',
+              '成功体験談': '✨',
+              'アプリ機能紹介': '📱',
+              'ウェルビーイングのヒント': '🌿',
+              '日本の知恵': '🏯',
+            }[day.pillar] || '📌';
+
+            const warningBanner = '${OUT_OF_RANGE}' === 'true'
+              ? \`> ⚠️ **注意**: キャンペーン期間外です。Day 1 のコンテンツを表示しています。\n> \`CAMPAIGN_START_DATE\` を更新してください。\n\n\`\`\`\nCurrent: ${CAMPAIGN_START_DATE}\n\`\`\`\n\n\`
+              : '';
+
+            const previewBanner = '${PREVIEW}' === 'true'
+              ? '> 👁️ **プレビューモード** — 本番投稿前の確認用です\n\n'
+              : '';
+
+            const noteSection = noteTitle
+              ? \`\n## 📝 note ブログ記事（週次）\n\n**タイトル**: \${noteTitle}\n\n> 💡 **推奨**: 投稿時間 10:00 AM JST | 文字数目安 1,500〜2,500字\n\n**推奨タグ**: \`IKIGAI\` \`ウェルビーイング\` \`自己成長\` \`生き方\` \`日本哲学\`\n\n**記事構成案**:\n1. はじめに：なぜ今このテーマが必要か\n2. 本論：深掘りと事例\n3. 実践方法：今日からできること\n4. まとめ：次のアクション\`
+              : \`\n## 📝 note 記事\n\n今日はnote記事の投稿日ではありません。次のnote記事は **Day \${Math.ceil(day.day / 7) * 7 || 7}** です。\`;
+
+            const body = \`# 🌸 IKIGAI SHELF — Day \${day.day}/30 SNS投稿リマインダー
+
+\${warningBanner}\${previewBanner}
+
+## 📅 投稿情報
+
+| 項目 | 内容 |
+|------|------|
+| **日付** | ${TODAY} |
+| **キャンペーン日** | Day \${day.day} / 30 |
+| **テーマ** | \${pillarEmoji} \${day.theme} |
+| **コンテンツ柱** | \${day.pillar} |
+
+---
+
+## 𝕏 (Twitter) 投稿
+
+> ⏰ **推奨投稿時間**: 8:00 AM JST または 21:00 PM JST
+
+**文字数**: \${xCharCount} / 280 文字
+
+\`\`\`
+\${xPost}
+\`\`\`
+
+---
+
+## 📸 Instagram 投稿
+
+> ⏰ **推奨投稿時間**: 12:00 PM JST または 20:00 PM JST
+> 📷 **画像**: テーマに合った温かみのある自然・ライフスタイル写真
+
+**文字数**: \${igCharCount} / 2200 文字 | **ハッシュタグ**: \${igHashtags.length} / 30 個
+
+\`\`\`
+\${igCaption}
+\`\`\`
+
+\${noteSection}
+
+---
+
+## ✅ 今日のチェックリスト
+
+- [ ] 𝕏 投稿（8:00 AM JST）
+- [ ] Instagram 投稿（12:00 PM JST）\${noteTitle ? \`\n- [ ] note 記事公開（10:00 AM JST）\` : ''}
+- [ ] エンゲージメント確認・返信（投稿後1時間以内）
+- [ ] 分析数値を記録（いいね・リプライ・フォロワー変化）
+
+---
+
+## 🔗 リンク
+
+- **アプリURL**: ${APP_URL}
+- **ランディングページ**: https://github.io/
+- **コンテンツカレンダー**: \`marketing/content-calendar.json\`
+- **投稿生成ツール**: \`node marketing/scripts/generate-posts.js \${day.day}\`
+
+---
+
+<details>
+<summary>📊 キャンペーン進捗</summary>
+
+- **残り日数**: \${30 - day.day} 日
+- **完了率**: \${Math.round((day.day / 30) * 100)}%
+- **目標**: 1,000顧客獲得
+- **プラットフォーム**: X (Twitter), Instagram, note
+
+</details>
+
+---
+*このIssueはGitHub Actionsによって自動生成されました。*
+*Workflow: \`.github/workflows/sns-content-reminder.yml\`*
+\`;
+
+            fs.writeFileSync('/tmp/issue_body.md', body);
+            console.log('Issue body generated successfully (' + body.length + ' chars)');
+          "
+
+      # ─────────────────────────────────────────────────
+      # Step 6: Create GitHub Issue
+      # ─────────────────────────────────────────────────
+      - name: Create GitHub Issue for today's content
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            const day = '${{ steps.campaign-day.outputs.day_number }}';
+            const today = '${{ steps.campaign-day.outputs.today_iso }}';
+            const theme = '${{ steps.content.outputs.theme }}';
+            const pillar = '${{ steps.content.outputs.pillar }}';
+            const hasNote = '${{ steps.content.outputs.has_note }}' === 'true';
+            const isPreview = '${{ github.event.inputs.preview_mode }}' === 'true';
+
+            const body = fs.readFileSync('/tmp/issue_body.md', 'utf8');
+
+            const pillarEmoji = {
+              'IKIGAI教育': '🎓',
+              '日々の振り返りプロンプト': '💭',
+              '成功体験談': '✨',
+              'アプリ機能紹介': '📱',
+              'ウェルビーイングのヒント': '🌿',
+              '日本の知恵': '🏯',
+            }[pillar] || '📌';
+
+            const prefix = isPreview ? '[PREVIEW] ' : '';
+            const noteTag = hasNote ? ' 📝note記事あり' : '';
+            const title = `${prefix}🌸 Day ${day}/30 SNS投稿 — ${pillarEmoji} ${theme}${noteTag} (${today})`;
+
+            // Build label list (create labels if they don't exist)
+            const labels = ['sns-content', `day-${day}`];
+            if (hasNote) labels.push('note-article');
+            if (isPreview) labels.push('preview');
+
+            // Try to create labels (ignore errors if they already exist)
+            const labelDefs = [
+              { name: 'sns-content', color: 'D4A853', description: 'Daily SNS content reminder' },
+              { name: 'note-article', color: '41C9B4', description: 'note blog article to write' },
+              { name: 'preview', color: 'CCCCCC', description: 'Preview / test run' },
+            ];
+
+            for (const labelDef of labelDefs) {
+              try {
+                await github.rest.issues.createLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  name: labelDef.name,
+                  color: labelDef.color,
+                  description: labelDef.description,
+                });
+              } catch (e) {
+                // Label likely already exists, ignore
+              }
+            }
+
+            try {
+              await github.rest.issues.createLabel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                name: `day-${day}`,
+                color: '7A9B76',
+                description: `Campaign Day ${day}`,
+              });
+            } catch (e) {
+              // Ignore if exists
+            }
+
+            const issue = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: title,
+              body: body,
+              labels: labels,
+            });
+
+            console.log(`✓ Issue created: #${issue.data.number}`);
+            console.log(`  URL: ${issue.data.html_url}`);
+            console.log(`  Title: ${issue.data.title}`);
+
+      # ─────────────────────────────────────────────────
+      # Step 7: Summary
+      # ─────────────────────────────────────────────────
+      - name: Workflow summary
+        run: |
+          DAY="${{ steps.campaign-day.outputs.day_number }}"
+          TODAY="${{ steps.campaign-day.outputs.today }}"
+          THEME="${{ steps.content.outputs.theme }}"
+
+          cat >> $GITHUB_STEP_SUMMARY << EOF
+          ## 🌸 IKIGAI SHELF — SNS Content Reminder
+
+          | 項目 | 内容 |
+          |------|------|
+          | **実行日** | ${TODAY} |
+          | **キャンペーン日** | Day ${DAY} / 30 |
+          | **テーマ** | ${THEME} |
+          | **ステータス** | ✅ Issue作成完了 |
+
+          ### 次のステップ
+          1. 作成されたIssueを確認する
+          2. 各プラットフォームに投稿する
+          3. エンゲージメントを記録する
+
+          **App URL**: ${APP_URL}
+          EOF

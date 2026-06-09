@@ -1,90 +1,1552 @@
 <!DOCTYPE html>
-<html>
+<html lang="ja">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Progate</title>
-  <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous">
-  <link rel="stylesheet" type="text/css" href="stylesheet.css">
+  <title>IKIGAI SHELF — あなたのIKIGAIを見つけよう</title>
+  <meta name="description" content="IKIGAI SHELFは、日本の「生き甲斐」の哲学をもとに、あなたの人生の目的と情熱を発見するためのウェルビーイングプラットフォームです。">
+  <meta property="og:title" content="IKIGAI SHELF — あなたのIKIGAIを見つけよう">
+  <meta property="og:description" content="自己省察ツールとキュレーションされたライフスタイルコンテンツで、あなただけのIKIGAIを発見しましょう。">
+  <meta property="og:image" content="https://frolicking-sunshine-69a21d.netlify.app/og-image.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #FAF7F2;
+      --warm-brown: #8B6348;
+      --sage-green: #7A9B76;
+      --soft-gold: #D4A853;
+      --dark-charcoal: #2C2C2C;
+      --light-gray: #F0EDE8;
+      --muted-brown: #C4A882;
+      --deep-green: #5A7A56;
+      --blush: #F2E4D4;
+      --shadow: rgba(139, 99, 72, 0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background-color: var(--cream);
+      color: var(--dark-charcoal);
+      line-height: 1.8;
+      overflow-x: hidden;
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    h1, h2, h3, h4 {
+      font-family: 'Noto Serif JP', serif;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--soft-gold);
+      font-weight: 500;
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+
+    /* ===== NAV ===== */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(250, 247, 242, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(196, 168, 130, 0.2);
+      transition: box-shadow 0.3s;
+    }
+
+    nav.scrolled {
+      box-shadow: 0 2px 20px var(--shadow);
+    }
+
+    .nav-logo {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--warm-brown);
+      letter-spacing: 0.1em;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-logo .logo-mark {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--soft-gold), var(--warm-brown));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+      align-items: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--dark-charcoal);
+      font-size: 0.875rem;
+      font-weight: 400;
+      transition: color 0.2s;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links a:hover { color: var(--warm-brown); }
+
+    .nav-cta {
+      background: var(--warm-brown);
+      color: white !important;
+      padding: 0.5rem 1.25rem;
+      border-radius: 100px;
+      font-weight: 500 !important;
+      transition: background 0.2s, transform 0.2s !important;
+    }
+
+    .nav-cta:hover {
+      background: #6e4f3a !important;
+      transform: translateY(-1px);
+    }
+
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .nav-hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--dark-charcoal);
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 120px 2rem 4rem;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 40%, rgba(212, 168, 83, 0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 20% 70%, rgba(122, 155, 118, 0.07) 0%, transparent 60%),
+        var(--cream);
+    }
+
+    .hero-circles {
+      position: absolute;
+      top: 50%;
+      right: -5%;
+      transform: translateY(-50%);
+      width: 480px;
+      height: 480px;
+      opacity: 0.06;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      max-width: 680px;
+      animation: fadeInUp 0.9s ease both;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(212, 168, 83, 0.12);
+      border: 1px solid rgba(212, 168, 83, 0.3);
+      padding: 0.35rem 1rem;
+      border-radius: 100px;
+      font-size: 0.8rem;
+      color: var(--warm-brown);
+      letter-spacing: 0.08em;
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--soft-gold);
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      color: var(--dark-charcoal);
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--warm-brown);
+      position: relative;
+    }
+
+    .hero h1 em::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--soft-gold), var(--warm-brown));
+      border-radius: 2px;
+      transform: scaleX(0);
+      transform-origin: left;
+      animation: underlineGrow 0.8s ease 0.8s forwards;
+    }
+
+    .hero-subtitle {
+      font-size: 1.05rem;
+      color: #666;
+      margin-bottom: 2.5rem;
+      max-width: 520px;
+      font-weight: 300;
+      line-height: 1.9;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: linear-gradient(135deg, var(--warm-brown), #6e4f3a);
+      color: white;
+      padding: 0.9rem 2rem;
+      border-radius: 100px;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      letter-spacing: 0.03em;
+      transition: transform 0.25s, box-shadow 0.25s;
+      box-shadow: 0 4px 20px rgba(139, 99, 72, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(139, 99, 72, 0.4);
+    }
+
+    .btn-primary svg { width: 18px; height: 18px; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--warm-brown);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 0.9rem 1.5rem;
+      border-radius: 100px;
+      border: 1.5px solid var(--muted-brown);
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--blush);
+      transform: translateY(-1px);
+    }
+
+    .hero-stats {
+      margin-top: 3.5rem;
+      display: flex;
+      gap: 2.5rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(196, 168, 130, 0.3);
+    }
+
+    .hero-stat-value {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: var(--warm-brown);
+      line-height: 1;
+      display: block;
+    }
+
+    .hero-stat-label {
+      font-size: 0.78rem;
+      color: #888;
+      margin-top: 0.25rem;
+      display: block;
+      letter-spacing: 0.03em;
+    }
+
+    /* ===== IKIGAI DIAGRAM ===== */
+    .ikigai-section {
+      padding: 7rem 2rem;
+      background: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ikigai-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--muted-brown), transparent);
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 5rem;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      color: var(--dark-charcoal);
+      margin-bottom: 1rem;
+    }
+
+    .section-header p {
+      font-size: 1rem;
+      color: #666;
+      line-height: 1.9;
+      font-weight: 300;
+    }
+
+    .ikigai-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      align-items: center;
+    }
+
+    .ikigai-diagram {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      aspect-ratio: 1;
+    }
+
+    .ikigai-diagram svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 8px 40px rgba(139, 99, 72, 0.1));
+    }
+
+    .ikigai-circles-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .ikigai-card {
+      background: var(--cream);
+      border-radius: 16px;
+      padding: 1.5rem;
+      border: 1px solid rgba(196, 168, 130, 0.25);
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ikigai-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .ikigai-card:nth-child(1)::before { background: linear-gradient(90deg, #E8A87C, #D4A853); }
+    .ikigai-card:nth-child(2)::before { background: linear-gradient(90deg, #7A9B76, #5A7A56); }
+    .ikigai-card:nth-child(3)::before { background: linear-gradient(90deg, #8B6348, #6e4f3a); }
+    .ikigai-card:nth-child(4)::before { background: linear-gradient(90deg, #D4A853, #C49040); }
+
+    .ikigai-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px var(--shadow);
+    }
+
+    .ikigai-card-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+
+    .ikigai-card h4 {
+      font-size: 0.95rem;
+      color: var(--warm-brown);
+      margin-bottom: 0.4rem;
+      font-weight: 600;
+    }
+
+    .ikigai-card p {
+      font-size: 0.82rem;
+      color: #777;
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    .ikigai-center-card {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, var(--warm-brown), #6e4f3a);
+      color: white;
+      border-radius: 16px;
+      padding: 1.75rem;
+      text-align: center;
+      border: none;
+    }
+
+    .ikigai-center-card::before { display: none; }
+
+    .ikigai-center-card h4 {
+      color: var(--soft-gold);
+      font-size: 1.15rem;
+      font-family: 'Noto Serif JP', serif;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.5rem;
+    }
+
+    .ikigai-center-card p {
+      color: rgba(255,255,255,0.85);
+      font-size: 0.88rem;
+      font-weight: 300;
+    }
+
+    /* ===== FEATURES ===== */
+    .features-section {
+      padding: 7rem 2rem;
+      background: var(--cream);
+    }
+
+    .features-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2rem;
+      margin-top: 0;
+    }
+
+    .feature-card {
+      background: white;
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      border: 1px solid rgba(196, 168, 130, 0.2);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 0;
+      background: linear-gradient(135deg, rgba(212, 168, 83, 0.05), rgba(122, 155, 118, 0.05));
+      transition: height 0.3s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 60px rgba(139, 99, 72, 0.12);
+    }
+
+    .feature-card:hover::after { height: 100%; }
+
+    .feature-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .feature-icon-1 { background: rgba(212, 168, 83, 0.12); }
+    .feature-icon-2 { background: rgba(122, 155, 118, 0.12); }
+    .feature-icon-3 { background: rgba(139, 99, 72, 0.1); }
+    .feature-icon-4 { background: rgba(242, 228, 212, 0.8); }
+
+    .feature-card h3 {
+      font-size: 1.15rem;
+      color: var(--dark-charcoal);
+      margin-bottom: 0.75rem;
+    }
+
+    .feature-card p {
+      font-size: 0.88rem;
+      color: #777;
+      line-height: 1.85;
+      font-weight: 300;
+    }
+
+    .feature-tag {
+      display: inline-block;
+      margin-top: 1.25rem;
+      padding: 0.3rem 0.9rem;
+      background: var(--cream);
+      border-radius: 100px;
+      font-size: 0.75rem;
+      color: var(--warm-brown);
+      font-weight: 500;
+      border: 1px solid rgba(196, 168, 130, 0.3);
+    }
+
+    /* ===== HOW IT WORKS ===== */
+    .how-section {
+      padding: 7rem 2rem;
+      background: white;
+    }
+
+    .steps-container {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      gap: 0;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 2rem;
+      padding: 2.5rem 0;
+      position: relative;
+    }
+
+    .step:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 39px;
+      top: 80px;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, var(--muted-brown), transparent);
+    }
+
+    .step-number {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--soft-gold), var(--warm-brown));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-family: 'Noto Serif JP', serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      flex-shrink: 0;
+      box-shadow: 0 4px 20px rgba(212, 168, 83, 0.3);
+    }
+
+    .step-content { padding-top: 0.5rem; }
+
+    .step-content h3 {
+      font-size: 1.25rem;
+      color: var(--dark-charcoal);
+      margin-bottom: 0.6rem;
+    }
+
+    .step-content p {
+      font-size: 0.92rem;
+      color: #666;
+      line-height: 1.85;
+      font-weight: 300;
+      max-width: 520px;
+    }
+
+    /* ===== TESTIMONIALS ===== */
+    .testimonials-section {
+      padding: 7rem 2rem;
+      background: linear-gradient(135deg, #FAF7F2, #F5EFE6);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .testimonials-section::before {
+      content: '"';
+      position: absolute;
+      top: 3rem;
+      left: 3rem;
+      font-size: 15rem;
+      font-family: 'Noto Serif JP', serif;
+      color: rgba(212, 168, 83, 0.06);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .testimonials-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+
+    .testimonial-card {
+      background: white;
+      border-radius: 20px;
+      padding: 2.5rem;
+      border: 1px solid rgba(196, 168, 130, 0.2);
+      position: relative;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .testimonial-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 50px var(--shadow);
+    }
+
+    .testimonial-stars {
+      display: flex;
+      gap: 3px;
+      margin-bottom: 1.25rem;
+    }
+
+    .star { color: var(--soft-gold); font-size: 1rem; }
+
+    .testimonial-text {
+      font-size: 0.92rem;
+      color: #555;
+      line-height: 1.9;
+      font-weight: 300;
+      margin-bottom: 1.75rem;
+      font-style: italic;
+      font-family: 'Noto Serif JP', serif;
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .author-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .author-name {
+      font-weight: 500;
+      font-size: 0.88rem;
+      color: var(--dark-charcoal);
+    }
+
+    .author-meta {
+      font-size: 0.78rem;
+      color: #999;
+      margin-top: 0.15rem;
+    }
+
+    /* ===== SNS SECTION ===== */
+    .sns-section {
+      padding: 7rem 2rem;
+      background: white;
+    }
+
+    .sns-cards {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .sns-card {
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      text-decoration: none;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
+      display: block;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sns-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .sns-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+    }
+
+    .sns-card:hover::before { opacity: 1; }
+
+    .sns-card-x {
+      background: #0f0f0f;
+      color: white;
+    }
+
+    .sns-card-x::before {
+      background: linear-gradient(135deg, #1a1a1a, #333);
+    }
+
+    .sns-card-instagram {
+      background: linear-gradient(135deg, #833AB4, #FD1D1D, #F77737);
+      color: white;
+    }
+
+    .sns-card-instagram::before {
+      background: linear-gradient(135deg, #9B42CC, #FF2222, #FF8844);
+    }
+
+    .sns-card-note {
+      background: #41C9B4;
+      color: white;
+    }
+
+    .sns-card-note::before {
+      background: linear-gradient(135deg, #3AB8A4, #2EA090);
+    }
+
+    .sns-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      display: block;
+      position: relative;
+    }
+
+    .sns-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+      position: relative;
+      font-weight: 600;
+    }
+
+    .sns-card p {
+      font-size: 0.82rem;
+      opacity: 0.85;
+      line-height: 1.7;
+      position: relative;
+      font-weight: 300;
+    }
+
+    .sns-follow-btn {
+      display: inline-block;
+      margin-top: 1.5rem;
+      padding: 0.5rem 1.5rem;
+      border: 1.5px solid rgba(255,255,255,0.5);
+      border-radius: 100px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: white;
+      position: relative;
+      transition: background 0.2s;
+    }
+
+    .sns-card:hover .sns-follow-btn {
+      background: rgba(255,255,255,0.2);
+    }
+
+    /* ===== CTA SECTION ===== */
+    .cta-section {
+      padding: 8rem 2rem;
+      background: linear-gradient(135deg, var(--warm-brown) 0%, #6e4f3a 50%, #4a3525 100%);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -20%;
+      width: 60%;
+      height: 200%;
+      background: radial-gradient(ellipse, rgba(212, 168, 83, 0.15) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .cta-section::after {
+      content: '';
+      position: absolute;
+      bottom: -30%;
+      right: -10%;
+      width: 50%;
+      height: 150%;
+      background: radial-gradient(ellipse, rgba(122, 155, 118, 0.12) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .cta-content {
+      position: relative;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .cta-badge {
+      display: inline-block;
+      background: rgba(212, 168, 83, 0.2);
+      border: 1px solid rgba(212, 168, 83, 0.4);
+      color: var(--soft-gold);
+      padding: 0.35rem 1rem;
+      border-radius: 100px;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 1.5rem;
+    }
+
+    .cta-section h2 {
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      color: white;
+      margin-bottom: 1rem;
+      line-height: 1.3;
+    }
+
+    .cta-section p {
+      color: rgba(255,255,255,0.75);
+      font-size: 1rem;
+      line-height: 1.85;
+      margin-bottom: 2.5rem;
+      font-weight: 300;
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-cta-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--soft-gold);
+      color: var(--dark-charcoal);
+      padding: 1rem 2.25rem;
+      border-radius: 100px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+      transition: transform 0.25s, box-shadow 0.25s;
+      box-shadow: 0 4px 20px rgba(212, 168, 83, 0.4);
+    }
+
+    .btn-cta-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 35px rgba(212, 168, 83, 0.5);
+    }
+
+    .btn-cta-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 1rem 2rem;
+      border-radius: 100px;
+      border: 1.5px solid rgba(255,255,255,0.3);
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-cta-secondary:hover {
+      background: rgba(255,255,255,0.1);
+      color: white;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--dark-charcoal);
+      color: rgba(255,255,255,0.7);
+      padding: 4rem 2rem 2rem;
+    }
+
+    .footer-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem;
+      padding-bottom: 3rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .footer-brand .nav-logo {
+      color: white;
+      margin-bottom: 1rem;
+      display: inline-flex;
+    }
+
+    .footer-brand p {
+      font-size: 0.85rem;
+      line-height: 1.85;
+      color: rgba(255,255,255,0.5);
+      max-width: 280px;
+      font-weight: 300;
+    }
+
+    .footer-col h4 {
+      font-size: 0.82rem;
+      color: var(--soft-gold);
+      letter-spacing: 0.1em;
+      margin-bottom: 1.25rem;
+      font-weight: 500;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .footer-col a {
+      color: rgba(255,255,255,0.5);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: color 0.2s;
+      font-weight: 300;
+    }
+
+    .footer-col a:hover { color: white; }
+
+    .footer-bottom {
+      max-width: 1100px;
+      margin: 2rem auto 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-bottom p {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.3);
+    }
+
+    .footer-sns {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .footer-sns a {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255,255,255,0.6);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .footer-sns a:hover {
+      background: var(--warm-brown);
+      color: white;
+    }
+
+    /* ===== SCROLL ANIMATIONS ===== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ===== KEYFRAMES ===== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes underlineGrow {
+      to { transform: scaleX(1); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.05); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+
+    /* ===== DECORATIVE ELEMENT ===== */
+    .deco-line {
+      width: 48px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--soft-gold), var(--warm-brown));
+      border-radius: 2px;
+      margin: 0 auto 2rem;
+    }
+
+    .deco-line-left {
+      margin: 0 0 1.5rem;
+    }
+
+    /* ===== MOBILE MENU ===== */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--cream);
+      z-index: 99;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+    }
+
+    .mobile-nav.open { display: flex; }
+
+    .mobile-nav a {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 1.5rem;
+      color: var(--dark-charcoal);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .mobile-nav a:hover { color: var(--warm-brown); }
+
+    .mobile-close {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--dark-charcoal);
+      background: none;
+      border: none;
+      padding: 0.5rem;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .ikigai-wrapper { grid-template-columns: 1fr; gap: 3rem; }
+      .ikigai-diagram { max-width: 320px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+      .footer-brand { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 700px) {
+      nav { padding: 1rem 1.25rem; }
+      .nav-links { display: none; }
+      .nav-hamburger { display: flex; }
+      .hero { padding: 100px 1.25rem 4rem; }
+      .hero-stats { gap: 1.5rem; }
+      .sns-cards { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+    }
+
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 2rem; }
+      .hero-actions { flex-direction: column; }
+      .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+      .ikigai-circles-info { grid-template-columns: 1fr; }
+      .ikigai-center-card { grid-column: 1; }
+    }
+  </style>
 </head>
 <body>
-  <header>
-    <div class="container">
-      <div class="header-left">
-        <img class="logo" src="https://prog-8.com/images/html/advanced/main_logo.png">
-      </div>
-      <span class="fa fa-bars menu-icon"></span>
-      <div class="header-right">
-        <a href="#">レッスン</a>
-        <a href="#">新規登録</a>
-        <a href="#" class="login">ログイン</a>
-      </div>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a href="#" class="nav-logo">
+      <span class="logo-mark">生</span>
+      IKIGAI SHELF
+    </a>
+    <ul class="nav-links">
+      <li><a href="#ikigai">IKIGAIとは</a></li>
+      <li><a href="#features">機能</a></li>
+      <li><a href="#testimonials">体験談</a></li>
+      <li><a href="#sns">SNS</a></li>
+      <li><a href="https://frolicking-sunshine-69a21d.netlify.app/" class="nav-cta" target="_blank" rel="noopener">無料で始める</a></li>
+    </ul>
+    <div class="nav-hamburger" id="hamburger" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
     </div>
-  </header>
-  <div class="top-wrapper">
-    <div class="container">
-      <h1>LEARN TO CODE.<br>LEARN TO BE CREATIVE.</h1>
-      <p>Progateはオンラインプログラミング学習サービスです。<br>初心者にもやさしいスライドとレッスンで、ウェブサービスを作りながらプログラミングを学んでいきましょう。</p>
-      <div class="btn-wrapper">
-        <a href="#" class="btn signup">新規登録はこちら</a>
-        <p>or</p>
-        <a href="#" class="btn facebook"><span class="fa fa-facebook"></span>Facebookで登録</a>
-        <a href="#" class="btn twitter"><span class="fa fa-twitter"></span>Twitterで登録</a>
-      </div>
-    </div>
+  </nav>
+
+  <!-- MOBILE NAV -->
+  <div class="mobile-nav" id="mobileNav">
+    <button class="mobile-close" onclick="toggleMenu()">✕</button>
+    <a href="#ikigai" onclick="toggleMenu()">IKIGAIとは</a>
+    <a href="#features" onclick="toggleMenu()">機能</a>
+    <a href="#testimonials" onclick="toggleMenu()">体験談</a>
+    <a href="#sns" onclick="toggleMenu()">SNS</a>
+    <a href="https://frolicking-sunshine-69a21d.netlify.app/" target="_blank" rel="noopener" style="color: var(--warm-brown);">無料で始める →</a>
   </div>
-  <div class="lesson-wrapper">
-    <div class="container">
-      <div class="heading">
-        <h2>Learn Where to Get Started!</h2>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <!-- Decorative SVG circles in background -->
+    <svg class="hero-circles" viewBox="0 0 480 480" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="200" cy="200" r="130" fill="currentColor" style="color: var(--soft-gold);"/>
+      <circle cx="280" cy="200" r="130" fill="currentColor" style="color: var(--sage-green);"/>
+      <circle cx="200" cy="280" r="130" fill="currentColor" style="color: var(--warm-brown);"/>
+      <circle cx="280" cy="280" r="130" fill="currentColor" style="color: var(--muted-brown);"/>
+    </svg>
+
+    <div class="hero-content">
+      <div class="hero-eyebrow">日本の知恵が導く人生の羅針盤</div>
+      <h1>あなたの<em>IKIGAI</em>を<br>見つけよう</h1>
+      <p class="hero-subtitle">
+        「生き甲斐」とは、あなたが目を覚ます理由。<br>
+        IKIGAI SHELFは、日本古来の哲学と現代のウェルビーイング科学を融合させ、あなただけの人生の意味と情熱を発見するプラットフォームです。
+      </p>
+      <div class="hero-actions">
+        <a href="https://frolicking-sunshine-69a21d.netlify.app/" target="_blank" rel="noopener" class="btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          今すぐIKIGAIを探す
+        </a>
+        <a href="#ikigai" class="btn-secondary">
+          IKIGAIについて学ぶ →
+        </a>
       </div>
-      <div class="lessons">
-        <div class="lesson">
-          <div class="lesson-icon">
-            <img src="https://prog-8.com/images/html/advanced/html.png">
-            <p>HTML & CSS</p>
-          </div>
-          <p class="text-contents">ウェブページの作成に使用される言語です。HTMLとCSSを組み合わせることで、静的なページを作り上げることができます。</p>
+      <div class="hero-stats">
+        <div>
+          <span class="hero-stat-value">4つ</span>
+          <span class="hero-stat-label">の重なり合う要素</span>
         </div>
-        <div class="lesson">
-          <div class="lesson-icon">
-            <img src="https://prog-8.com/images/html/advanced/jQuery.png">
-            <p>jQuery</p>
-          </div>
-          <p class="text-contents">素敵な動きを手軽に実装できるJavaScriptライブラリです。 アニメーション効果をつけたり、Ajax（エイジャックス）を使って外部ファイルを読み込んだりと色々なことができます。</p>
+        <div>
+          <span class="hero-stat-value">∞</span>
+          <span class="hero-stat-label">の可能性</span>
         </div>
-        <div class="lesson">
-          <div class="lesson-icon">
-            <img src="https://prog-8.com/images/html/advanced/ruby.png">
-            <p>Ruby</p>
-          </div>
-          <p class="text-contents">オープンソースの動的なプログラミング言語で、 シンプルさと高い生産性を備えています。大きなWebアプリケーションから小さな日用ツールまで、さまざまなソフトウェアを作ることができます。</p>
-        </div>
-        <div class="lesson">
-          <div class="lesson-icon">
-            <img src="https://prog-8.com/images/html/advanced/php.png">
-            <p>PHP</p>
-          </div>
-          <p class="text-contents">HTMLだけではページの内容を変えることはできません。PHPはHTMLにプログラムを埋め込み、それを可能にします。</p>
+        <div>
+          <span class="hero-stat-value">1つ</span>
+          <span class="hero-stat-label">のあなただけのIKIGAI</span>
         </div>
       </div>
-      <div class="clear"></div>
     </div>
-  </div>
-  <div class="message-wrapper">
-    <div class="container">
-      <div class="heading">
-        <h2>さぁ、あなたもProgateでプログラミングを学んでみませんか?</h2>
-        <h3>Let's learn to code, learn to be creative!</h3>
-      </div>
-      <span class="btn message">さっそく開発する</span>
+  </section>
+
+  <!-- IKIGAI SECTION -->
+  <section class="ikigai-section" id="ikigai">
+    <div class="section-header reveal">
+      <span class="section-label">Philosophy</span>
+      <div class="deco-line"></div>
+      <h2>IKIGAIとは何か</h2>
+      <p>
+        日本語で「生き甲斐（いきがい）」— 沖縄の長寿の秘密とも言われるこの概念は、4つの要素が重なる場所にあなたの人生の目的が宿ると教えてくれます。
+      </p>
     </div>
-  </div>
+
+    <div class="ikigai-wrapper">
+      <!-- IKIGAI SVG Diagram -->
+      <div class="ikigai-diagram reveal reveal-delay-1">
+        <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="g1" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#D4A853" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#D4A853" stop-opacity="0.15"/>
+            </radialGradient>
+            <radialGradient id="g2" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#7A9B76" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#7A9B76" stop-opacity="0.15"/>
+            </radialGradient>
+            <radialGradient id="g3" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#8B6348" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#8B6348" stop-opacity="0.15"/>
+            </radialGradient>
+            <radialGradient id="g4" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#C4A882" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#C4A882" stop-opacity="0.15"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Four overlapping circles -->
+          <circle cx="175" cy="155" r="105" fill="url(#g1)" stroke="#D4A853" stroke-width="1.5" stroke-opacity="0.4"/>
+          <circle cx="225" cy="155" r="105" fill="url(#g2)" stroke="#7A9B76" stroke-width="1.5" stroke-opacity="0.4"/>
+          <circle cx="175" cy="245" r="105" fill="url(#g3)" stroke="#8B6348" stroke-width="1.5" stroke-opacity="0.4"/>
+          <circle cx="225" cy="245" r="105" fill="url(#g4)" stroke="#C4A882" stroke-width="1.5" stroke-opacity="0.4"/>
+
+          <!-- Center IKIGAI circle -->
+          <circle cx="200" cy="200" r="36" fill="#6e4f3a" opacity="0.9"/>
+
+          <!-- Labels -->
+          <text x="145" y="98" text-anchor="middle" fill="#8B6348" font-family="Noto Serif JP, serif" font-size="11" font-weight="600">好きなこと</text>
+          <text x="255" y="98" text-anchor="middle" fill="#5A7A56" font-family="Noto Serif JP, serif" font-size="11" font-weight="600">得意なこと</text>
+          <text x="145" y="322" text-anchor="middle" fill="#6e4f3a" font-family="Noto Serif JP, serif" font-size="11" font-weight="600">報酬が得られる</text>
+          <text x="255" y="322" text-anchor="middle" fill="#6e4f3a" font-family="Noto Serif JP, serif" font-size="10" font-weight="600">世界が必要と</text>
+          <text x="255" y="336" text-anchor="middle" fill="#6e4f3a" font-family="Noto Serif JP, serif" font-size="10" font-weight="600">していること</text>
+
+          <!-- Center label -->
+          <text x="200" y="196" text-anchor="middle" fill="white" font-family="Noto Serif JP, serif" font-size="10" font-weight="700">IKIGAI</text>
+          <text x="200" y="210" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-family="Noto Serif JP, serif" font-size="8">生き甲斐</text>
+        </svg>
+      </div>
+
+      <!-- Info Cards -->
+      <div class="ikigai-circles-info">
+        <div class="ikigai-card reveal reveal-delay-1">
+          <span class="ikigai-card-icon">❤️</span>
+          <h4>好きなこと</h4>
+          <p>あなたが心から情熱を感じ、夢中になれること。時間を忘れて取り組める活動や関心事。</p>
+        </div>
+        <div class="ikigai-card reveal reveal-delay-2">
+          <span class="ikigai-card-icon">✨</span>
+          <h4>得意なこと</h4>
+          <p>あなたが自然に優れている能力やスキル。努力なく人より上手くできることや才能。</p>
+        </div>
+        <div class="ikigai-card reveal reveal-delay-3">
+          <span class="ikigai-card-icon">🌏</span>
+          <h4>世界が必要としていること</h4>
+          <p>社会や他者が求めていること。あなたが貢献できる課題や問題、ニーズ。</p>
+        </div>
+        <div class="ikigai-card reveal reveal-delay-4">
+          <span class="ikigai-card-icon">💰</span>
+          <h4>報酬が得られること</h4>
+          <p>それをすることで対価を受け取れること。生活を支えられる仕事やビジネス。</p>
+        </div>
+        <div class="ikigai-card ikigai-center-card reveal">
+          <h4>IKIGAI — 生き甲斐</h4>
+          <p>この4つの円が重なる中心にこそ、あなただけの「生き甲斐」が宿っています。それはあなたが毎朝目覚める理由であり、人生を豊かにする羅針盤です。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features-section" id="features">
+    <div class="section-header reveal">
+      <span class="section-label">Features</span>
+      <div class="deco-line"></div>
+      <h2>IKIGAI SHELFの主な機能</h2>
+      <p>あなたのIKIGAI探求の旅を、4つの強力な機能でサポートします。</p>
+    </div>
+
+    <div class="features-grid" style="max-width: 1100px; margin: 0 auto;">
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon feature-icon-1">🧭</div>
+        <h3>IKIGAIディスカバリー診断</h3>
+        <p>科学的に設計された質問に答えるだけで、あなたの4つの要素を可視化。独自のアルゴリズムがあなただけのIKIGAIマップを生成します。</p>
+        <span class="feature-tag">自己発見</span>
+      </div>
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon feature-icon-2">📔</div>
+        <h3>毎日の振り返りジャーナル</h3>
+        <p>ガイドされた質問と日本の正念場（マインドフルネス）の実践を組み合わせた日記機能。継続的な自己成長を記録し、パターンを発見します。</p>
+        <span class="feature-tag">日々の習慣</span>
+      </div>
+      <div class="feature-card reveal reveal-delay-3">
+        <div class="feature-icon feature-icon-3">📚</div>
+        <h3>キュレーションコンテンツ棚</h3>
+        <p>ウェルビーイング、哲学、自己啓発の厳選されたコンテンツライブラリ。あなたのIKIGAIに合わせたパーソナライズドレコメンデーション。</p>
+        <span class="feature-tag">学びと成長</span>
+      </div>
+      <div class="feature-card reveal reveal-delay-4">
+        <div class="feature-icon feature-icon-4">🌸</div>
+        <h3>コミュニティ &amp; 仲間との繋がり</h3>
+        <p>同じIKIGAIの旅を歩む仲間たちとのコミュニティ。互いに励まし合い、インスピレーションを共有しながら成長できる温かいスペース。</p>
+        <span class="feature-tag">繋がり</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-section">
+    <div class="section-header reveal">
+      <span class="section-label">How It Works</span>
+      <div class="deco-line"></div>
+      <h2>IKIGAIを見つける3つのステップ</h2>
+      <p>シンプルなプロセスで、あなたの人生の目的を発見しましょう。</p>
+    </div>
+    <div class="steps-container">
+      <div class="step reveal reveal-delay-1">
+        <div class="step-number">一</div>
+        <div class="step-content">
+          <h3>自分を知る診断を受ける</h3>
+          <p>IKIGAIディスカバリー診断で、あなたの情熱、才能、価値観、社会への貢献を丁寧に掘り下げます。所要時間はわずか10分。</p>
+        </div>
+      </div>
+      <div class="step reveal reveal-delay-2">
+        <div class="step-number">二</div>
+        <div class="step-content">
+          <h3>あなただけのIKIGAIマップを受け取る</h3>
+          <p>診断結果から生成された美しいビジュアルのIKIGAIマップ。4つの要素の重なりを視覚的に理解し、あなたの核心にある「生き甲斐」を発見します。</p>
+        </div>
+      </div>
+      <div class="step reveal reveal-delay-3">
+        <div class="step-number">三</div>
+        <div class="step-content">
+          <h3>毎日の実践で生き甲斐を育てる</h3>
+          <p>ジャーナリング、コンテンツ探索、コミュニティとの交流を通じて、日々IKIGAIを深化させていきます。あなたの人生が変わっていく過程を記録しましょう。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials-section" id="testimonials">
+    <div class="section-header reveal">
+      <span class="section-label">Testimonials</span>
+      <div class="deco-line"></div>
+      <h2>IKIGAIを見つけた人たちの声</h2>
+      <p>IKIGAI SHELFを通じて、人生に新しい意味と喜びを見つけた方々の体験談です。</p>
+    </div>
+
+    <div class="testimonials-grid">
+      <div class="testimonial-card reveal reveal-delay-1">
+        <div class="testimonial-stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <p class="testimonial-text">「40代に入って仕事への情熱を失っていましたが、IKIGAI SHELFの診断で自分が本当に大切にしていることに気づきました。今は副業で教育支援を始め、毎朝が楽しみです。」</p>
+        <div class="testimonial-author">
+          <div class="author-avatar" style="background: rgba(212,168,83,0.15); font-size: 1.4rem;">🌸</div>
+          <div>
+            <div class="author-name">山田 由紀子</div>
+            <div class="author-meta">42歳・マーケター</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal reveal-delay-2">
+        <div class="testimonial-stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <p class="testimonial-text">「転職を考えていた時に出会いました。毎日のジャーナリングを続けるうち、自分がエンジニアとしてではなく、技術で人をつなぐことに喜びを感じていることが分かりました。」</p>
+        <div class="testimonial-author">
+          <div class="author-avatar" style="background: rgba(122,155,118,0.15); font-size: 1.4rem;">🍃</div>
+          <div>
+            <div class="author-name">田中 健一</div>
+            <div class="author-meta">35歳・エンジニア</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal reveal-delay-3">
+        <div class="testimonial-stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <p class="testimonial-text">「子育て中の自分に「生き甲斐」なんてないと思っていた。でもIKIGAIマップを見て、子どもたちを育てることそのものが私のIKIGAIだと気づいた瞬間、涙が出ました。」</p>
+        <div class="testimonial-author">
+          <div class="author-avatar" style="background: rgba(139,99,72,0.1); font-size: 1.4rem;">🌷</div>
+          <div>
+            <div class="author-name">鈴木 みほ</div>
+            <div class="author-meta">38歳・3児の母</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SNS SECTION -->
+  <section class="sns-section" id="sns">
+    <div class="section-header reveal">
+      <span class="section-label">Community</span>
+      <div class="deco-line"></div>
+      <h2>SNSでコミュニティに参加しよう</h2>
+      <p>毎日のIKIGAIヒント、振り返りプロンプト、コミュニティの物語をSNSで共有しています。あなたの旅に仲間を加えましょう。</p>
+    </div>
+
+    <div class="sns-cards">
+      <a href="https://x.com/ikigaishelf" target="_blank" rel="noopener" class="sns-card sns-card-x reveal reveal-delay-1">
+        <span class="sns-icon">𝕏</span>
+        <h3>X (Twitter)</h3>
+        <p>毎日のIKIGAIヒントと<br>振り返り質問を投稿中</p>
+        <span class="sns-follow-btn">フォローする</span>
+      </a>
+
+      <a href="https://www.instagram.com/ikigaishelf" target="_blank" rel="noopener" class="sns-card sns-card-instagram reveal reveal-delay-2">
+        <span class="sns-icon">📸</span>
+        <h3>Instagram</h3>
+        <p>美しいビジュアルで<br>日本の知恵を発信中</p>
+        <span class="sns-follow-btn">フォローする</span>
+      </a>
+
+      <a href="https://note.com/ikigaishelf" target="_blank" rel="noopener" class="sns-card sns-card-note reveal reveal-delay-3">
+        <span class="sns-icon">📝</span>
+        <h3>note</h3>
+        <p>深い洞察と<br>体験談を記事で公開</p>
+        <span class="sns-follow-btn">フォローする</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="cta-content reveal">
+      <div class="cta-badge">✦ 無料で始められます</div>
+      <h2>今日から、あなたのIKIGAIの旅を始めよう</h2>
+      <p>
+        登録は無料。10分の診断から始めて、<br>
+        あなただけの人生の地図を描きましょう。
+      </p>
+      <div class="cta-buttons">
+        <a href="https://frolicking-sunshine-69a21d.netlify.app/" target="_blank" rel="noopener" class="btn-cta-primary">
+          無料でIKIGAIを発見する
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="#ikigai" class="btn-cta-secondary">
+          もっと詳しく見る
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
   <footer>
-    <div class="container">
-      <img src="https://prog-8.com/images/html/advanced/footer_logo.png">
-      <p>Learn to Code, Learn to be Creative.</p>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="nav-logo">
+          <span class="logo-mark">生</span>
+          IKIGAI SHELF
+        </a>
+        <p>日本の「生き甲斐」の哲学と現代のウェルビーイング科学を融合させた、あなたの人生の目的発見プラットフォームです。</p>
+      </div>
+      <div class="footer-col">
+        <h4>SERVICE</h4>
+        <ul>
+          <li><a href="https://frolicking-sunshine-69a21d.netlify.app/">アプリを開く</a></li>
+          <li><a href="#features">機能紹介</a></li>
+          <li><a href="#ikigai">IKIGAIとは</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>COMMUNITY</h4>
+        <ul>
+          <li><a href="https://x.com/ikigaishelf" target="_blank" rel="noopener">X (Twitter)</a></li>
+          <li><a href="https://www.instagram.com/ikigaishelf" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://note.com/ikigaishelf" target="_blank" rel="noopener">note</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>LEARN</h4>
+        <ul>
+          <li><a href="https://note.com/ikigaishelf" target="_blank" rel="noopener">ブログ記事</a></li>
+          <li><a href="#testimonials">体験談</a></li>
+          <li><a href="#ikigai">IKIGAI哲学</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 IKIGAI SHELF. All rights reserved. | 生き甲斐を見つける旅へ</p>
+      <div class="footer-sns">
+        <a href="https://x.com/ikigaishelf" target="_blank" rel="noopener" title="X">𝕏</a>
+        <a href="https://www.instagram.com/ikigaishelf" target="_blank" rel="noopener" title="Instagram">📸</a>
+        <a href="https://note.com/ikigaishelf" target="_blank" rel="noopener" title="note">📝</a>
+      </div>
     </div>
   </footer>
+
+  <script>
+    // Navbar scroll effect
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    // Mobile menu
+    function toggleMenu() {
+      document.getElementById('mobileNav').classList.toggle('open');
+      document.body.style.overflow =
+        document.getElementById('mobileNav').classList.contains('open') ? 'hidden' : '';
+    }
+
+    // Scroll reveal
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    revealEls.forEach(el => observer.observe(el));
+
+    // Smooth scroll for anchors
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', e => {
+        const target = document.querySelector(anchor.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
 </body>
 </html>
