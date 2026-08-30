@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>LitSoul</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+/* ═══════════════════════════════════════
+   WARM LIBRARY PALETTE
+═══════════════════════════════════════ */
+:root {
+  --bg:       #0f0b07;
+  --bg2:      #1a1410;
+  --bg3:      #231a12;
+  --card:     #2c2018;
+  --card2:    #362a1c;
+  --accent:   #c9913a;
+  --accent-l: #e8b96a;
+  --accent-gl:rgba(201,145,58,0.14);
+  --text:     #f5ede0;
+  --text2:    #c4a882;
+  --text3:    #7a6547;
+  --border:   #3d2e20;
+  --border2:  #2d2218;
+  --green:    #6ab56e;
+  --red:      #e07a7a;
+  --radius:   16px;
+  --radius-sm:10px;
+  --font-serif:'Playfair Display',Georgia,serif;
+  --font-sans:'Inter',system-ui,sans-serif;
+  --sw:       240px;
+  --shadow:   0 4px 24px rgba(0,0,0,0.5);
+  --shadow-w: 0 4px 24px rgba(201,145,58,0.07);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{height:100%;-webkit-tap-highlight-color:transparent;}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);font-size:15px;height:100%;overflow:hidden;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;}
+input,textarea{font-family:inherit;font-size:inherit;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* ═══════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════ */
+#app{display:flex;height:100dvh;position:relative;}
+.sidebar{
+  width:var(--sw);flex-shrink:0;
+  background:var(--bg2);border-right:1px solid var(--border2);
+  display:flex;flex-direction:column;height:100dvh;overflow:hidden;
+}
+.main-content{flex:1;overflow-y:auto;height:100dvh;background:var(--bg);}
+.mobile-nav{display:none;}
+
+/* ═══════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════ */
+.sidebar-top{
+  padding:20px 18px 14px;border-bottom:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.sidebar-logo{font-family:var(--font-serif);font-size:21px;font-weight:700;color:var(--accent-l);letter-spacing:-0.5px;line-height:1;}
+.sidebar-logo small{display:block;font-family:var(--font-sans);font-size:10px;font-weight:400;color:var(--text3);margin-top:3px;letter-spacing:0;}
+.lang-toggle{
+  display:flex;background:var(--bg3);border:1px solid var(--border);border-radius:8px;overflow:hidden;
+}
+.lang-btn{padding:4px 9px;font-size:11px;font-weight:600;color:var(--text3);cursor:pointer;transition:all 0.15s;}
+.lang-btn.active{background:var(--accent);color:#000;}
+.sidebar-nav{flex:1;padding:10px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;
+  color:var(--text2);font-size:14px;font-weight:500;transition:all 0.2s;
+  cursor:pointer;width:100%;text-align:left;background:none;border:none;
+}
+.nav-item:hover{background:var(--bg3);color:var(--text);}
+.nav-item.active{background:var(--accent-gl);color:var(--accent-l);}
+.nav-icon{font-size:18px;width:22px;text-align:center;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--accent);color:#000;font-size:10px;font-weight:700;padding:2px 7px;border-radius:100px;min-width:20px;text-align:center;}
+.sidebar-foot{padding:12px 10px;border-top:1px solid var(--border2);flex-shrink:0;}
+.user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;cursor:pointer;transition:background 0.15s;}
+.user-chip:hover{background:var(--bg3);}
+.uchip-av{
+  width:36px;height:36px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,#c9913a,#7a4a1c);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#000;
+}
+.uchip-name{font-size:13px;font-weight:600;color:var(--text);line-height:1.3;}
+.uchip-plan{font-size:11px;color:var(--text3);}
+.upgrade-pill{
+  display:block;width:100%;margin-top:7px;padding:9px;
+  background:var(--accent-gl);border:1px solid rgba(201,145,58,0.22);
+  color:var(--accent-l);border-radius:9px;font-size:12px;font-weight:600;text-align:center;
+  transition:all 0.2s;cursor:pointer;
+}
+.upgrade-pill:hover{background:rgba(201,145,58,0.22);}
+
+/* ═══════════════════════════════════════
+   PAGE FRAMES
+═══════════════════════════════════════ */
+.page{padding:28px 32px 60px;max-width:860px;}
+.page-wide{padding:28px 32px 60px;max-width:1080px;}
+.page-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:26px;gap:14px;flex-wrap:wrap;}
+.page-title{font-family:var(--font-serif);font-size:27px;font-weight:700;letter-spacing:-0.4px;}
+.page-sub{font-size:13px;color:var(--text3);margin-top:4px;line-height:1.5;}
+.page-hdr-actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* ═══════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════ */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;min-height:42px;}
+.btn-p{background:var(--accent);color:#000;}
+.btn-p:hover{background:var(--accent-l);transform:translateY(-1px);box-shadow:0 4px 16px rgba(201,145,58,0.25);}
+.btn-s{background:var(--bg3);color:var(--text);border:1px solid var(--border);}
+.btn-s:hover{border-color:var(--accent);color:var(--accent-l);}
+.btn-g{background:none;color:var(--text2);padding:10px 14px;}
+.btn-g:hover{color:var(--text);}
+.btn-d{background:rgba(224,122,122,0.1);color:var(--red);border:1px solid rgba(224,122,122,0.2);}
+.btn-d:hover{background:rgba(224,122,122,0.18);}
+.btn-sm{padding:7px 14px;font-size:13px;min-height:34px;}
+.btn-cam{
+  display:inline-flex;align-items:center;gap:8px;padding:11px 20px;
+  background:linear-gradient(135deg,rgba(201,145,58,0.16),rgba(201,145,58,0.08));
+  border:1.5px dashed rgba(201,145,58,0.4);
+  color:var(--accent-l);border-radius:12px;font-size:14px;font-weight:600;
+  cursor:pointer;transition:all 0.2s;width:100%;justify-content:center;margin-bottom:14px;
+}
+.btn-cam:hover{border-color:var(--accent);background:rgba(201,145,58,0.2);}
+
+/* ═══════════════════════════════════════
+   BOOKS VIEW
+═══════════════════════════════════════ */
+.books-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;}
+.book-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:all 0.2s;position:relative;}
+.book-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:var(--shadow-w);}
+.book-cover{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;}
+.bcp{
+  width:100%;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:8px;padding:12px;text-align:center;
+}
+.bcp-init{font-family:var(--font-serif);font-size:28px;color:var(--accent);opacity:0.8;line-height:1;}
+.bcp-ttl{font-size:10px;color:var(--text3);line-height:1.4;word-break:break-word;}
+.book-info{padding:9px 11px;}
+.book-ttl{font-size:12px;font-weight:600;color:var(--text);line-height:1.3;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.book-auth{font-size:11px;color:var(--text3);}
+.book-del{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:7px;background:rgba(15,11,7,0.85);color:var(--red);font-size:13px;display:none;align-items:center;justify-content:center;cursor:pointer;border:none;}
+.book-card:hover .book-del{display:flex;}
+.add-card{
+  background:var(--bg2);border:2px dashed var(--border);border-radius:var(--radius);
+  min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:9px;cursor:pointer;transition:all 0.25s;color:var(--text3);
+}
+.add-card:hover{border-color:var(--accent);color:var(--accent-l);background:var(--accent-gl);}
+.add-card-icon{font-size:30px;opacity:0.6;}
+.add-card-lbl{font-size:13px;font-weight:500;}
+.empty-st{text-align:center;padding:80px 40px;}
+.empty-icon{font-size:52px;margin-bottom:18px;opacity:0.5;}
+.empty-st h3{font-family:var(--font-serif);font-size:22px;color:var(--text2);margin-bottom:10px;}
+.empty-st p{font-size:15px;color:var(--text3);line-height:1.8;max-width:380px;margin:0 auto 26px;}
+
+/* ═══════════════════════════════════════
+   PERSONA VIEW
+═══════════════════════════════════════ */
+.persona-page{padding:28px 32px 60px;max-width:680px;}
+.archetype-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.archetype-name{font-family:var(--font-serif);font-size:38px;font-weight:700;letter-spacing:-1px;margin-bottom:18px;line-height:1.1;}
+.persona-sum{font-size:16px;color:var(--text2);line-height:1.85;margin-bottom:28px;padding:22px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);border-left:3px solid var(--accent);}
+.psec{margin-bottom:26px;}
+.psec-ttl{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:13px;}
+.traits-row{display:flex;flex-wrap:wrap;gap:8px;}
+.trait{background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:13px;padding:6px 14px;border-radius:100px;}
+.theme-bar{display:flex;align-items:center;gap:12px;margin-bottom:11px;}
+.th-name{width:120px;font-size:13px;color:var(--text2);flex-shrink:0;}
+.th-track{flex:1;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;}
+.th-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-l));border-radius:3px;transition:width 1s ease;}
+.th-pct{width:36px;font-size:12px;color:var(--text3);text-align:right;flex-shrink:0;}
+.conv-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;font-size:14px;color:var(--text2);line-height:1.75;font-style:italic;}
+.def-books{display:flex;gap:10px;flex-wrap:wrap;}
+.def-book{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:7px 13px;font-size:13px;color:var(--text2);}
+
+/* ═══════════════════════════════════════
+   COMMUNITY
+═══════════════════════════════════════ */
+.comm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
+.user-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;cursor:pointer;transition:all 0.2s;}
+.user-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow-w);}
+.uc-hdr{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.uc-av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0;}
+.uc-name{font-weight:600;font-size:15px;color:var(--text);}
+.uc-loc{font-size:12px;color:var(--text3);margin-top:1px;}
+.uc-arch{display:inline-block;background:var(--accent-gl);border:1px solid rgba(201,145,58,0.22);color:var(--accent-l);font-size:11px;font-weight:600;padding:3px 11px;border-radius:100px;margin-bottom:11px;}
+.uc-books{display:flex;gap:6px;flex-wrap:wrap;}
+.uc-tag{background:var(--bg3);border:1px solid var(--border2);font-size:11px;color:var(--text3);padding:2px 8px;border-radius:5px;}
+.uc-foot{margin-top:14px;padding-top:13px;border-top:1px solid var(--border2);display:flex;justify-content:space-between;align-items:center;}
+.uc-online{font-size:11px;color:var(--green);display:flex;align-items:center;gap:5px;}
+.uc-online::before{content:'';width:6px;height:6px;background:var(--green);border-radius:50%;display:inline-block;}
+
+/* ═══════════════════════════════════════
+   CHAT VIEW
+═══════════════════════════════════════ */
+.chat-layout{display:flex;height:100dvh;overflow:hidden;}
+.chat-list{width:256px;flex-shrink:0;border-right:1px solid var(--border2);background:var(--bg2);display:flex;flex-direction:column;overflow:hidden;}
+.chat-list-hdr{padding:18px 16px 12px;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);border-bottom:1px solid var(--border2);flex-shrink:0;}
+.chat-list-items{overflow-y:auto;flex:1;}
+.cli{display:flex;align-items:center;gap:11px;padding:13px 14px;cursor:pointer;border-bottom:1px solid var(--border2);transition:background 0.15s;}
+.cli:hover{background:var(--bg3);}
+.cli.active{background:var(--accent-gl);}
+.cli-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;}
+.cli-name{font-size:14px;font-weight:600;color:var(--text);}
+.cli-prev{font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;}
+.cli-new{padding:12px 14px;border-top:1px solid var(--border2);flex-shrink:0;}
+.chat-window{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+.chat-hdr{padding:14px 22px;border-bottom:1px solid var(--border2);background:var(--bg2);display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.chat-hdr-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;}
+.chat-hdr-name{font-size:15px;font-weight:600;}
+.chat-hdr-sub{font-size:12px;color:var(--text3);}
+.chat-hdr-badge{margin-left:auto;background:var(--accent-gl);border:1px solid rgba(201,145,58,0.2);color:var(--accent-l);font-size:11px;font-weight:600;padding:3px 11px;border-radius:100px;flex-shrink:0;}
+.chat-msgs{flex:1;overflow-y:auto;padding:22px 22px 12px;display:flex;flex-direction:column;gap:14px;}
+.msg-w{display:flex;flex-direction:column;max-width:72%;}
+.msg-w.mine{align-self:flex-end;align-items:flex-end;}
+.msg-w.theirs{align-self:flex-start;align-items:flex-start;}
+.msg-b{padding:12px 16px;border-radius:16px;font-size:14px;line-height:1.65;}
+.msg-w.mine .msg-b{background:var(--accent);color:#000;border-radius:16px 16px 4px 16px;}
+.msg-w.theirs .msg-b{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:16px 16px 16px 4px;}
+.msg-meta{font-size:11px;color:var(--text3);margin-top:4px;}
+.msg-ai{font-size:10px;color:var(--accent);font-weight:600;margin-top:3px;}
+.typing-ind{display:flex;align-items:center;gap:5px;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:16px 16px 16px 4px;}
+.td{width:7px;height:7px;background:var(--text3);border-radius:50%;animation:bounce 1.2s ease-in-out infinite;}
+.td:nth-child(2){animation-delay:.2s;} .td:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-6px);}}
+.chat-inp-area{padding:12px 22px 14px;border-top:1px solid var(--border2);background:var(--bg2);flex-shrink:0;}
+.chat-inp-note{font-size:12px;color:var(--text3);margin-bottom:8px;}
+.chat-inp-row{display:flex;gap:10px;align-items:flex-end;}
+.chat-inp{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:12px 16px;color:var(--text);font-size:15px;resize:none;outline:none;min-height:46px;max-height:120px;line-height:1.5;transition:border-color 0.2s;}
+.chat-inp:focus{border-color:var(--accent);}
+.chat-inp::placeholder{color:var(--text3);}
+.chat-send{width:46px;height:46px;border-radius:14px;background:var(--accent);border:none;color:#000;font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all 0.15s;}
+.chat-send:hover{background:var(--accent-l);transform:translateY(-1px);}
+.chat-empty{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--text3);text-align:center;padding:40px;}
+.chat-empty-icon{font-size:48px;opacity:0.35;}
+
+/* ═══════════════════════════════════════
+   SETTINGS
+═══════════════════════════════════════ */
+.sett-sec{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:18px;}
+.sett-ttl{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;padding-bottom:12px;border-top:1px solid var(--border2);padding-top:0;border:none;border-bottom:1px solid var(--border2);}
+.fg{margin-bottom:15px;}
+.fl{font-size:13px;font-weight:500;color:var(--text2);margin-bottom:6px;display:block;}
+.fi{width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-size:14px;outline:none;transition:border-color 0.2s;}
+.fi:focus{border-color:var(--accent);}
+.fi::placeholder{color:var(--text3);}
+.fn{font-size:12px;color:var(--text3);margin-top:5px;line-height:1.6;}
+.apibox{background:var(--accent-gl);border:1px solid rgba(201,145,58,0.2);border-radius:var(--radius);padding:16px 20px;margin-bottom:14px;}
+.apibox-ttl{font-size:14px;font-weight:600;color:var(--accent-l);margin-bottom:6px;}
+.apibox-desc{font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:14px;}
+.plan-row{display:flex;justify-content:space-between;align-items:center;padding:14px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;}
+.plan-name{font-size:15px;font-weight:600;}
+.plan-det{font-size:12px;color:var(--text3);margin-top:3px;}
+
+/* ═══════════════════════════════════════
+   MODAL
+═══════════════════════════════════════ */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:200;display:flex;align-items:flex-end;justify-content:center;padding:0;backdrop-filter:blur(4px);animation:fadeIn 0.15s;}
+.mo.hidden{display:none;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.mb{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius) var(--radius) 0 0;
+  width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;
+  position:relative;animation:slideUp 0.22s ease;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+.mb.mb-center{border-radius:var(--radius);max-width:580px;align-self:center;margin:20px;}
+.mc-btn{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:1;}
+.mc-btn:hover{color:var(--text);}
+.mh{padding:22px 22px 0;}
+.mt{font-family:var(--font-serif);font-size:22px;font-weight:700;margin-bottom:5px;}
+.ms{font-size:13px;color:var(--text3);}
+.mbody{padding:18px 22px 24px;}
+
+/* ═══════════════════════════════════════
+   SEARCH MODAL
+═══════════════════════════════════════ */
+.si{flex:1;background:var(--bg3);border:1.5px solid var(--border);border-radius:11px;padding:12px 16px;color:var(--text);font-size:15px;outline:none;transition:border-color 0.2s;}
+.si:focus{border-color:var(--accent);}
+.si::placeholder{color:var(--text3);}
+.si-row{display:flex;gap:8px;margin-bottom:16px;}
+.sri{display:flex;align-items:center;gap:13px;padding:12px;background:var(--bg3);border:1px solid var(--border);border-radius:11px;cursor:pointer;transition:all 0.15s;}
+.sri:hover{border-color:var(--accent);background:var(--card);}
+.sr-cov{width:42px;height:60px;border-radius:5px;object-fit:cover;background:var(--card2);flex-shrink:0;}
+.sr-ph{width:42px;height:60px;border-radius:5px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.sr-ttl{font-size:14px;font-weight:600;margin-bottom:3px;}
+.sr-auth{font-size:12px;color:var(--text3);}
+.sr-yr{font-size:11px;color:var(--text3);margin-top:2px;}
+.sr-add{color:var(--accent);font-size:20px;padding:0 6px;flex-shrink:0;}
+.sug-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:18px;}
+.sug-item{background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:9px 11px;cursor:pointer;transition:all 0.15s;}
+.sug-item:hover{border-color:var(--accent);color:var(--accent-l);}
+.sug-ttl{font-size:12px;font-weight:600;color:var(--text);line-height:1.3;}
+.sug-auth{font-size:11px;color:var(--text3);margin-top:2px;}
+.sug-lbl{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:10px;}
+.manual-row{margin-top:16px;padding-top:14px;border-top:1px solid var(--border2);}
+.manual-ttl{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:8px;}
+.manual-inputs{display:flex;gap:7px;margin-bottom:8px;}
+
+/* ═══════════════════════════════════════
+   SCANNER
+═══════════════════════════════════════ */
+.scan-loading{text-align:center;padding:40px;}
+.scan-spinner{font-size:40px;margin-bottom:14px;animation:spin 2s linear infinite;display:block;}
+@keyframes spin{from{transform:rotate(0);}to{transform:rotate(360deg);}}
+.scan-loading h3{font-family:var(--font-serif);font-size:20px;margin-bottom:8px;}
+.scan-loading p{font-size:14px;color:var(--text3);line-height:1.7;}
+.scan-book-list{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;}
+.sbl-item{display:flex;align-items:center;gap:12px;padding:11px 13px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;}
+.sbl-cb{width:18px;height:18px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;}
+.sbl-ttl{font-size:14px;font-weight:600;flex:1;}
+.sbl-auth{font-size:12px;color:var(--text3);}
+.scan-note{font-size:12px;color:var(--text3);margin-top:10px;line-height:1.6;}
+
+/* ═══════════════════════════════════════
+   PROFILE MODAL
+═══════════════════════════════════════ */
+.pm-hdr{display:flex;gap:16px;align-items:flex-start;margin-bottom:18px;}
+.pm-av{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;flex-shrink:0;}
+.pm-name{font-family:var(--font-serif);font-size:24px;font-weight:700;}
+.pm-loc{font-size:13px;color:var(--text3);margin-top:3px;}
+.pm-arch{display:inline-block;background:var(--accent-gl);border:1px solid rgba(201,145,58,0.22);color:var(--accent-l);font-size:12px;font-weight:600;padding:4px 12px;border-radius:100px;margin-top:8px;}
+.pm-sum{font-size:14px;color:var(--text2);line-height:1.75;margin-bottom:14px;}
+.pm-sec{margin-bottom:14px;}
+.pm-sec-lbl{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;}
+.pm-books{display:flex;flex-wrap:wrap;gap:6px;}
+.pm-book{background:var(--bg3);border:1px solid var(--border2);font-size:12px;color:var(--text2);padding:4px 10px;border-radius:6px;}
+.pm-traits{display:flex;flex-wrap:wrap;gap:6px;}
+.pm-trait{background:var(--bg3);border:1px solid var(--border2);font-size:12px;color:var(--text2);padding:4px 10px;border-radius:100px;}
+.pm-foot{display:flex;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border2);}
+
+/* ═══════════════════════════════════════
+   ONBOARDING
+═══════════════════════════════════════ */
+.ob{position:fixed;inset:0;background:radial-gradient(ellipse at 30% 40%,#2c1e0f 0%,#0f0b07 70%);z-index:500;display:flex;align-items:center;justify-content:center;padding:24px;}
+.ob.hidden{display:none;}
+.ob-card{max-width:460px;width:100%;text-align:center;}
+.ob-logo{font-family:var(--font-serif);font-size:30px;color:var(--accent-l);margin-bottom:6px;}
+.ob-tag{font-size:13px;color:var(--text3);margin-bottom:44px;}
+.ob-headline{font-family:var(--font-serif);font-size:28px;font-weight:700;line-height:1.25;margin-bottom:12px;}
+.ob-headline em{color:var(--accent-l);font-style:italic;}
+.ob-sub{font-size:15px;color:var(--text2);line-height:1.8;margin-bottom:32px;}
+.ob-inp{width:100%;background:rgba(255,255,255,0.05);border:1.5px solid var(--border);border-radius:14px;padding:16px 20px;color:var(--text);font-size:17px;outline:none;text-align:center;margin-bottom:18px;transition:border-color 0.2s;}
+.ob-inp:focus{border-color:var(--accent);}
+.ob-inp::placeholder{color:var(--text3);}
+.ob-btn{width:100%;padding:16px;font-size:16px;font-weight:700;background:var(--accent);color:#000;border:none;border-radius:14px;cursor:pointer;transition:all 0.2s;}
+.ob-btn:hover{background:var(--accent-l);transform:translateY(-1px);}
+.ob-skip{margin-top:14px;font-size:13px;color:var(--text3);cursor:pointer;}
+.ob-skip:hover{color:var(--text2);}
+.ob-ja{font-size:13px;color:var(--text3);margin-bottom:28px;line-height:1.7;}
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+.toast{
+  position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(0);
+  background:var(--card2);border:1px solid var(--border);color:var(--text);
+  padding:12px 22px;border-radius:12px;font-size:14px;font-weight:500;z-index:1000;
+  box-shadow:var(--shadow);transition:opacity 0.3s,transform 0.3s;pointer-events:none;white-space:nowrap;
+}
+
+/* ═══════════════════════════════════════
+   MOBILE
+═══════════════════════════════════════ */
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .main-content{height:calc(100dvh - 64px);padding-bottom:env(safe-area-inset-bottom);}
+  .mobile-nav{
+    display:flex;position:fixed;bottom:0;left:0;right:0;
+    height:calc(64px + env(safe-area-inset-bottom));
+    padding-bottom:env(safe-area-inset-bottom);
+    background:var(--bg2);border-top:1px solid var(--border2);z-index:100;
+  }
+  .mn-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:var(--text3);font-size:10px;transition:color 0.15s;padding-top:8px;}
+  .mn-item.active{color:var(--accent-l);}
+  .mn-icon{font-size:21px;}
+  /* Chat on mobile: full screen */
+  .chat-layout{flex-direction:column;}
+  .chat-list{width:100%;height:auto;max-height:200px;flex-direction:row;flex-wrap:nowrap;border-right:none;border-bottom:1px solid var(--border2);}
+  .chat-list-hdr{display:none;}
+  .chat-list-items{display:flex;overflow-x:auto;overflow-y:hidden;flex-direction:row;flex:1;}
+  .cli{border-bottom:none;border-right:1px solid var(--border2);flex-direction:column;padding:10px;min-width:80px;text-align:center;gap:4px;}
+  .cli-prev{display:none;}
+  .cli-name{font-size:11px;white-space:normal;text-align:center;max-width:70px;}
+  .cli-new{display:none;}
+  /* Books grid */
+  .page,.page-wide{padding:18px 16px 80px;}
+  .books-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:11px;}
+  .persona-page{padding:18px 16px 80px;}
+  /* Community */
+  .comm-grid{grid-template-columns:1fr;}
+  /* Modal bottom sheet */
+  .mo{align-items:flex-end;padding:0;}
+  .mb.mb-center{border-radius:var(--radius) var(--radius) 0 0;max-width:100%;margin:0;align-self:flex-end;}
+  /* Scan button - big */
+  .btn-cam{font-size:16px;padding:14px;}
+}
+@media(max-width:480px){
+  .books-grid{grid-template-columns:repeat(3,1fr);}
+  .sug-grid{grid-template-columns:repeat(2,1fr);}
+}
+  </style>
+</head>
+<body>
+<input type="file" id="shelf-input" accept="image/*" capture="environment" style="display:none" onchange="handleShelfPhoto(this)">
+<div id="app">
+
+  <!-- ── Onboarding ── -->
+  <div id="ob" class="ob">
+    <div class="ob-card">
+      <div class="ob-logo">LitSoul</div>
+      <div class="ob-tag">あなたの本棚が、世界へ続く。</div>
+      <div class="ob-headline">Every book you've loved<br>is <em>already part of you.</em></div>
+      <div class="ob-ja">ここはあなたの本の記憶を集める場所。<br>曖昧なタイトルでも大丈夫。写真でも大丈夫。</div>
+      <input id="ob-inp" class="ob-inp" type="text" placeholder="Your name / あなたのお名前" maxlength="40">
+      <button class="ob-btn" onclick="completeOB()">始める · Start my journey →</button>
+      <div class="ob-skip" onclick="completeOB('Reader')">Skip for now</div>
+    </div>
+  </div>
+
+  <!-- ── Main App ── -->
+  <div id="main-app" style="display:none;flex:1;width:100%;overflow:hidden;display:flex;">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div>
+          <div class="sidebar-logo">LitSoul <small id="sb-tagline">Your reading community</small></div>
+        </div>
+        <div class="lang-toggle">
+          <button class="lang-btn" id="lang-en" onclick="setLang('en')">EN</button>
+          <button class="lang-btn" id="lang-ja" onclick="setLang('ja')">JP</button>
+        </div>
+      </div>
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <button class="nav-item" data-route="books"><span class="nav-icon">📚</span><span data-i="myBooks">My Books</span><span class="nav-badge" id="bk-badge" style="display:none"></span></button>
+        <button class="nav-item" data-route="persona"><span class="nav-icon">✨</span><span data-i="myPersona">My Persona</span></button>
+        <button class="nav-item" data-route="community"><span class="nav-icon">🌍</span><span data-i="community">Community</span></button>
+        <button class="nav-item" data-route="messages"><span class="nav-icon">💬</span><span data-i="messages">Messages</span></button>
+        <button class="nav-item" data-route="settings"><span class="nav-icon">⚙️</span><span data-i="settings">Settings</span></button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="user-chip" onclick="navigate('settings')">
+          <div class="uchip-av" id="uc-av">R</div>
+          <div>
+            <div class="uchip-name" id="uc-name">Reader</div>
+            <div class="uchip-plan" id="uc-plan">Free Plan</div>
+          </div>
+        </div>
+        <button class="upgrade-pill" onclick="showUpgrade()">✦ <span data-i="upgradeBtn">Upgrade to Soul — $3/mo</span></button>
+      </div>
+    </aside>
+
+    <main class="main-content" id="mc"></main>
+
+    <nav class="mobile-nav" id="mob-nav">
+      <div class="mn-item" data-route="books"><div class="mn-icon">📚</div><span data-i="myBooks">Books</span></div>
+      <div class="mn-item" data-route="persona"><div class="mn-icon">✨</div><span data-i="myPersona">Persona</span></div>
+      <div class="mn-item" data-route="community"><div class="mn-icon">🌍</div><span data-i="community">Community</span></div>
+      <div class="mn-item" data-route="messages"><div class="mn-icon">💬</div><span data-i="messages">Messages</span></div>
+      <div class="mn-item" data-route="settings"><div class="mn-icon">⚙️</div><span data-i="settings">Settings</span></div>
+    </nav>
+  </div>
+
+  <!-- ── Modal ── -->
+  <div id="mo" class="mo hidden">
+    <div id="mb" class="mb">
+      <button class="mc-btn" onclick="closeModal()">✕</button>
+      <div id="mc-inner"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// I18N
+// ════════════════════════════════════════════════════════
+const I18N = {
+  en: {
+    myBooks:'My Books', myPersona:'My Persona', community:'Community',
+    messages:'Messages', settings:'Settings', upgradeBtn:'Upgrade to Soul — $3/mo',
+    addBook:'+ Add Book', scanShelf:'📸 Scan my bookshelf',
+    booksEmpty:'Which books have stayed with you?',
+    booksEmptySub:'Even a half-remembered title belongs here. Your memories are welcome.',
+    addFirst:'Add your first book',
+    personaWaiting:'Your literary soul is waiting',
+    personaWaitingSub:'Add a book and watch your intellectual identity emerge.',
+    goToBooks:'Add Books →',
+    archLabel:'Your literary archetype',
+    traitsTtl:'Core Traits', themesTtl:'Intellectual Themes', convTtl:'Your Conversation Style', defBooksTtl:'Books That Define You',
+    commSub:'Readers worldwide · AI responds in their literary voice',
+    msgsSub:'Your conversations',
+    noConvs:'No conversations yet.',
+    noConvsSub:'Explore the community and send your first message.',
+    browsComm:'Browse Community →',
+    aiTag:"✦ AI · {name}'s literary voice",
+    msgPlaceholder:'Write your message...',
+    msgNote:'AI will respond in their literary voice.',
+    settProfile:'Profile', settAI:'AI Engine', settPlan:'Subscription', settData:'Data',
+    save:'Save', apiSaved:'API key saved ✓', profileSaved:'Profile saved ✓',
+    scanLoading:'Reading your bookshelf...', scanLoadingSub:'Claude AI is identifying every book it can see. This takes 10–20 seconds.',
+    scanFound:'Found {n} books in your photo',
+    scanFoundSub:'Select the ones you want to add.',
+    addSelected:'Add {n} selected books',
+    scanFail:'Could not read the photo. Please try again or add books manually.',
+    scanNeedKey:'Add your Anthropic API key in Settings to enable bookshelf scanning.',
+    sugLabel:'Popular books — tap to add',
+    sharePersona:'Share Persona',
+    clearData:'Clear all data', exportData:'Export my data',
+  },
+  ja: {
+    myBooks:'マイ本棚', myPersona:'私の人格', community:'コミュニティ',
+    messages:'メッセージ', settings:'設定', upgradeBtn:'Soul にアップグレード — $3/月',
+    addBook:'+ 本を追加', scanShelf:'📸 本棚を写真でスキャン',
+    booksEmpty:'記憶に残っている本はありますか？',
+    booksEmptySub:'タイトルが曖昧でも大丈夫。うろ覚えの記憶も、ここでは歓迎されます。',
+    addFirst:'最初の本を追加する',
+    personaWaiting:'あなたの文学的人格が目覚めるのを待っています',
+    personaWaitingSub:'本を追加すると、あなたの知的アイデンティティが形になります。',
+    goToBooks:'本棚へ →',
+    archLabel:'あなたの文学的人格',
+    traitsTtl:'特性', themesTtl:'知的テーマ', convTtl:'あなたの会話スタイル', defBooksTtl:'あなたを形成した本',
+    commSub:'世界中の読書家 · AIがそれぞれの文学的声で返答',
+    msgsSub:'あなたの会話',
+    noConvs:'まだ会話がありません。',
+    noConvsSub:'コミュニティを探索して、最初のメッセージを送ってみましょう。',
+    browsComm:'コミュニティへ →',
+    aiTag:"✦ AI · {name}の文学的声",
+    msgPlaceholder:'メッセージを書く...',
+    msgNote:'AIが相手の文学的人格で返答します。',
+    settProfile:'プロフィール', settAI:'AI設定', settPlan:'プラン', settData:'データ',
+    save:'保存', apiSaved:'APIキーを保存しました ✓', profileSaved:'プロフィールを保存しました ✓',
+    scanLoading:'本棚を読み取り中...', scanLoadingSub:'Claude AIが見えるすべての本を識別しています。10〜20秒かかります。',
+    scanFound:'写真から {n} 冊の本が見つかりました',
+    scanFoundSub:'追加する本を選んでください。',
+    addSelected:'{n} 冊の本を追加する',
+    scanFail:'写真を読み取れませんでした。再度お試しいただくか、手動で追加してください。',
+    scanNeedKey:'本棚スキャンを使うには、設定でAnthropicのAPIキーを追加してください。',
+    sugLabel:'よく読まれている本 — タップして追加',
+    sharePersona:'ペルソナを共有',
+    clearData:'全データを削除', exportData:'データをエクスポート',
+  }
+};
+function t(k,vars){
+  let s = (I18N[S.lang]||I18N.en)[k] || (I18N.en[k]) || k;
+  if(vars) Object.entries(vars).forEach(([k,v])=>{ s=s.replace('{'+k+'}',v); });
+  return s;
+}
+
+// ════════════════════════════════════════════════════════
+// COMMUNITY DATA
+// ════════════════════════════════════════════════════════
+const COMMUNITY = [
+  { id:'sarah', name:'Sarah Chen', initials:'SC', grad:'linear-gradient(135deg,#8c5a2a,#4a7c5a)', location:'San Francisco 🇺🇸',
+    books:['Sapiens','Thinking Fast and Slow','The Alchemist','Meditations'],
+    archetype:'The Philosopher-Pragmatist',
+    traits:['Analytical','Growth-minded','Grounded','Curious'],
+    summary:"A mind that bridges rigorous analysis with open-hearted curiosity. Sarah's library reveals someone who seeks truth not as a destination but as a way of being — always questioning, always growing.",
+    convStyle:'Asks probing questions, reframes problems through evidence and history, values precision with language.',
+    responses:[
+      "Kahneman would call that a classic System 1 reaction — fast, intuitive, hard to override. I've been practicing catching those moments and asking what slower reasoning actually thinks. What does the evidence tell you here?",
+      "Harari argues in Sapiens that most of what we stress about is collective fiction anyway. Which doesn't help when you're living inside the fiction! But it does give me a bit of distance. What would change if you treated this as a story rather than a fact?",
+      "Marcus Aurelius dealt with this directly — the dichotomy of control. What's within your sphere, what isn't. It's the most practical philosophy I've found. What parts of this situation can you actually affect?",
+      "The Alchemist taught me that what we're really afraid of isn't failure — it's the moment we actually try. What would you do if you knew you couldn't fail?",
+      "There's a concept in behavioral economics about loss aversion — we feel losses twice as much as gains. What would it look like to frame this as a gain instead?",
+    ]
+  },
+  { id:'akira', name:'Akira Tanaka', initials:'AT', grad:'linear-gradient(135deg,#2a4a7c,#5a2a7c)', location:'Tokyo 🇯🇵',
+    books:['Norwegian Wood','1Q84','Kokoro','The Wind-Up Bird Chronicle'],
+    archetype:'The Melancholic Dreamer',
+    traits:['Introspective','Poetic','Sensitive','Perceptive'],
+    summary:"A quiet observer of solitude and connection. Akira finds profound meaning in the space between words, the weight of what goes unsaid, and beauty in the bittersweet nature of existence.",
+    convStyle:'Speaks in images and metaphor, comfortable with silence and ambiguity, finds universal in specific.',
+    responses:[
+      "There's a moment in Norwegian Wood where Watanabe understands that some losses just become part of you. I think what you're feeling is that kind of permanence — not hopeless, just real.",
+      "Murakami writes about wells — descending into the dark to find something true. Sometimes the loneliness is the path, not the obstacle. What are you finding down there?",
+      "In 1Q84, Aomame and Tengo are connected across an impossible distance. I've always found that strangely comforting — that connection doesn't require presence. Do you feel that way too?",
+      "Soseki wrote Kokoro about the unbearable weight of a secret kept too long. The silence between people can carry more meaning than words. What's the silence holding for you?",
+      "Wind-Up Bird Chronicle taught me that waiting is its own kind of action. The world shifts while you wait, if you're paying attention. What's shifting around you right now?",
+    ]
+  },
+  { id:'emma', name:'Emma Clarke', initials:'EC', grad:'linear-gradient(135deg,#2a6e3a,#6e2a2a)', location:'London 🇬🇧',
+    books:['Pride and Prejudice','Sherlock Holmes','Rebecca','And Then There Were None'],
+    archetype:'The Sharp Observer',
+    traits:['Witty','Perceptive','Precise','Literary'],
+    summary:"A careful reader of people and situations. Emma's library reveals someone who never takes things at face value — she looks for the hidden motive, the unspoken truth, the detail everyone else missed.",
+    convStyle:'Dry wit, precise language, notices what others overlook, references literature naturally in conversation.',
+    responses:[
+      "Austen understood that what people say and what they mean are almost never the same thing. I've made a study of reading between the lines. What was actually said here versus what was meant?",
+      "Holmes would say: eliminate the impossible, and what remains — however improbable — must be true. What's left that you haven't properly considered?",
+      "There's something of the second Mrs. de Winter about what you're describing — haunted by a presence that isn't there. What's the Rebecca in this situation?",
+      "Christie always hid the answer in plain sight. I suspect you already know the answer and are asking me to confirm it. Do you?",
+      "The English habit of understatement is illuminating — we say 'a bit difficult' when we mean 'catastrophic.' What's the full-volume version of what you're telling me?",
+    ]
+  },
+  { id:'lars', name:'Lars Andersen', initials:'LA', grad:'linear-gradient(135deg,#1e3a5a,#3a1e5a)', location:'Stockholm 🇸🇪',
+    books:["The Girl with the Dragon Tattoo","The Brothers Karamazov","Man's Search for Meaning"],
+    archetype:'The Dark Contemplator',
+    traits:['Direct','Deep','Justice-seeking','Resilient'],
+    summary:"A seeker of uncomfortable truths. Lars's reading reveals someone who refuses easy comfort — he goes straight to the existential core, values honesty above all, and believes meaning must be earned.",
+    convStyle:'Direct and unflinching, goes immediately to depth, asks the question everyone else avoids.',
+    responses:[
+      "Frankl survived Auschwitz by understanding that the last human freedom — the one no one can take — is how you respond to your circumstances. Not what you feel. How you respond. What response are you choosing?",
+      "Dostoevsky put Alyosha and Ivan in the same family on purpose. The idealist and the skeptic, both right, both wrong. The tension between them is where truth lives. Where do you stand?",
+      "Salander never asks permission. She just acts, then deals with the consequences. Sometimes we're all waiting for someone to tell us it's okay. Nobody's going to.",
+      "Frankl says meaning isn't found, it's made. You don't discover it — you decide it. What meaning are you deciding to make of this?",
+      "The Brothers Karamazov ends with Alyosha's speech — hold onto this moment. Even small good moments accumulate. What's the small good thing here?",
+    ]
+  },
+  { id:'priya', name:'Priya Sharma', initials:'PS', grad:'linear-gradient(135deg,#5a2a4a,#2a4a5a)', location:'Mumbai 🇮🇳',
+    books:['The Namesake','Siddhartha','The God of Small Things','A Suitable Boy'],
+    archetype:'The Cultural Bridge',
+    traits:['Empathetic','Nuanced','Spiritual','Storytelling'],
+    summary:"A keeper of multiple worlds. Priya's books reveal someone who lives comfortably in contradiction — grief and celebration, permanence and change, tradition and freedom all held at once.",
+    convStyle:'Warm and story-based, finds the universal in the particular, holds multiple truths simultaneously.',
+    responses:[
+      "Lahiri captures that impossible space between who your family needs you to be and who you actually are. Gogol spends the whole novel negotiating it. Where are you in that negotiation right now?",
+      "Siddhartha keeps leaving — before finding his own way. Sometimes the searching IS the path. What have your leavings taught you?",
+      "Roy wrote about how love crosses the laws that say who should be loved. The small things accumulate into entire lives. What are the small things you're not saying?",
+      "There's a tenderness in this kind of story about holding contradiction — grief and celebration at once. You don't have to resolve this. Can you hold both sides?",
+      "A Suitable Boy is really about choosing your own life instead of the life chosen for you. Suitable for whom? What would a suitable life for YOU look like?",
+    ]
+  },
+  { id:'carlos', name:'Carlos Rivera', initials:'CR', grad:'linear-gradient(135deg,#5a3a1a,#1a5a3a)', location:'Buenos Aires 🇦🇷',
+    books:['One Hundred Years of Solitude','Don Quixote','Ficciones','Love in the Time of Cholera'],
+    archetype:'The Magical Realist',
+    traits:['Imaginative','Passionate','Philosophical','Romantic'],
+    summary:"Someone for whom reality and imagination are not opposites but collaborators. Carlos's books reveal a mind that finds the extraordinary ordinary, the finite infinite, and the rational always slightly suspicious.",
+    convStyle:'Weaves narrative and metaphor into everything, grand sweeping statements balanced with precise images.',
+    responses:[
+      "García Márquez wrote that a person doesn't die when he should, but when he can. I think ideas are the same — they end when they're finally ready. This isn't finished yet.",
+      "Borges imagined the Garden of Forking Paths — infinite possible worlds, all real. You're standing at a fork. The question isn't which path is correct. It's which version of yourself you want to become.",
+      "Quixote is mad, yes — but his madness creates beauty in a world that has none. Sometimes the rational choice is the impoverishing one. What would the audacious, slightly mad choice look like?",
+      "Florentino waited fifty-one years for Fermina. What you'll wait for tells you what you actually value. What are you willing to wait for?",
+      "In Macondo, the extraordinary happened so regularly it became ordinary. The ordinary, looked at carefully enough, becomes extraordinary. What ordinary thing are you overlooking?",
+    ]
+  },
+];
+
+const POPULAR_BOOKS = [
+  {title:'Sapiens',author:'Harari'},{title:'The Alchemist',author:'Coelho'},
+  {title:'Norwegian Wood',author:'Murakami'},{title:'Dune',author:'Herbert'},
+  {title:'1984',author:'Orwell'},{title:'Thinking, Fast and Slow',author:'Kahneman'},
+  {title:'The Power of Now',author:'Tolle'},{"title":"Man's Search for Meaning",author:'Frankl'},
+  {title:'Meditations',author:'Aurelius'},{title:'One Hundred Years of Solitude',author:'García Márquez'},
+  {title:'Kokoro',author:'Soseki'},{title:'Atomic Habits',author:'Clear'},
+  {title:'Siddhartha',author:'Hesse'},{title:'The Kite Runner',author:'Hosseini'},
+  {title:'Educated',author:'Westover'},{title:'The Brothers Karamazov',author:'Dostoevsky'},
+  {title:'Deep Work',author:'Newport'},{title:'Pride and Prejudice',author:'Austen'},
+  {title:'The Namesake',author:'Lahiri'},{title:'Ficciones',author:'Borges'},
+];
+
+// ════════════════════════════════════════════════════════
+// THEME / ARCHETYPE SYSTEM
+// ════════════════════════════════════════════════════════
+const KNOWN = {
+  'sapiens':['history','science'],'thinking fast and slow':['psychology','science'],
+  'the alchemist':['spirituality','adventure'],'dune':['scifi','philosophy'],
+  'norwegian wood':['literary','romance'],'1q84':['literary','mystery'],
+  'meditations':['philosophy','stoicism'],"man's search for meaning":['philosophy','psychology','spirituality'],
+  'the brothers karamazov':['philosophy','literary'],'one hundred years of solitude':['magic_realism','literary'],
+  'power of now':['spirituality','psychology'],'atomic habits':['selfhelp','psychology'],
+  '1984':['scifi','philosophy'],'pride and prejudice':['romance','classics'],
+  'sherlock holmes':['mystery','classics'],'and then there were none':['mystery'],
+  "the girl with the dragon tattoo":['mystery','thriller'],'the namesake':['literary','culture'],
+  'siddhartha':['spirituality','philosophy'],'the god of small things':['literary','culture'],
+  'a suitable boy':['literary','culture'],'ficciones':['magic_realism','philosophy'],
+  'love in the time of cholera':['romance','magic_realism'],'kokoro':['literary','japanese'],
+  'the wind-up bird chronicle':['literary','japanese'],'dune messiah':['scifi','philosophy'],
+  'brave new world':['scifi','philosophy'],'the great gatsby':['classics','literary'],
+  'crime and punishment':['literary','philosophy'],'siddhartha':['spirituality','philosophy'],
+  'educated':['culture','selfhelp'],'deep work':['selfhelp'],'the kite runner':['literary','culture'],
+};
+const KW = {
+  philosophy:['philosophy','ethics','plato','nietzsche','stoic','wisdom','meaning'],
+  psychology:['psychology','behavior','cognitive','emotion','habits','mindset','freud','jung'],
+  history:['history','civilization','ancient','war','empire','revolution'],
+  science:['science','physics','biology','evolution','quantum','cosmos'],
+  literary:['literary','novel','fiction','narrative','modernist'],
+  scifi:['science fiction','sci-fi','space','future','robot','dystopia'],
+  fantasy:['fantasy','magic','wizard','dragon','tolkien'],
+  mystery:['mystery','detective','crime','thriller'],
+  romance:['romance','love story','passion'],
+  spirituality:['spiritual','meditation','buddhism','zen','consciousness','mindfulness'],
+  selfhelp:['self-help','habits','productivity','success','motivation'],
+  business:['business','startup','economics','finance','entrepreneur'],
+  adventure:['adventure','wilderness','survival','expedition'],
+  magic_realism:['magical realism','borges','marquez','surreal'],
+  japanese:['murakami','kawabata','mishima','natsume','japanese'],
+  culture:['culture','identity','immigration','diaspora'],
+  stoicism:['stoic','marcus aurelius','epictetus','seneca'],
+  classics:['classic','ancient','victorian','dickens','austen'],
+};
+const ARCHETYPES = {
+  philosopher:{ name:'The Philosopher', summary:(b)=>`A mind that never stops questioning. ${b[0]?.title||'Your reading'} and others have shaped someone who approaches life's big questions with both rigor and openness.`, traits:['Analytical','Contemplative','Principled','Open-minded'], convStyle:'Asks probing questions, challenges assumptions gently, builds arguments carefully.', boost:{philosophy:3,stoicism:3,psychology:1} },
+  scientist:{ name:'The Scientist', summary:()=>`Evidence-based and endlessly curious. Your library reveals a love of understanding how things really work — from cosmic scales to human behavior.`, traits:['Empirical','Curious','Precise','Skeptical'], convStyle:'Precise with language, curious about evidence and causation, loves deep dives.', boost:{science:3,psychology:1,history:1} },
+  dreamer:{ name:'The Dreamer', summary:(b)=>`Reality is just one possible world among infinite others. ${b[0]?.title||'Your books'} reveal someone who finds profound truth through imagination.`, traits:['Imaginative','Creative','Visionary','Idealistic'], convStyle:'Thinks in metaphors and possibilities, excited about "what if", naturally associative.', boost:{fantasy:3,scifi:3,magic_realism:2} },
+  romantic:{ name:'The Romantic', summary:()=>`Someone for whom feeling is as valid as thinking. Your reading shows a deep investment in human connection and emotional truth.`, traits:['Warm','Passionate','Empathetic','Depth-seeking'], convStyle:'Warm and personal, finds meaning in emotion and connection, values depth over breadth.', boost:{romance:3,literary:2} },
+  observer:{ name:'The Sharp Observer', summary:()=>`A careful reader of people and situations. You look for the hidden motive, the unspoken truth, the detail everyone else missed.`, traits:['Perceptive','Witty','Precise','Literary'], convStyle:'Dry wit, notices what others overlook, references literature naturally in conversation.', boost:{mystery:3,classics:2,literary:2} },
+  seeker:{ name:'The Seeker', summary:()=>`Always growing, always questioning. Your reading shows someone on a genuine journey of self-understanding — you read not just for knowledge but for transformation.`, traits:['Open-hearted','Reflective','Growth-focused','Sincere'], convStyle:'Talks about growth naturally, finds deeper meaning in everyday moments, genuinely curious.', boost:{spirituality:3,selfhelp:2,psychology:1} },
+  storyteller:{ name:'The Storyteller', summary:()=>`Someone for whom reality and imagination collaborate. You see the extraordinary in the ordinary, and you can't help but narrate the world as you move through it.`, traits:['Imaginative','Poetic','Narrative','Grounded'], convStyle:'Weaves narrative and metaphor, makes grand statements balanced with precise images.', boost:{magic_realism:3,literary:2,culture:1} },
+  strategist:{ name:'The Strategist', summary:()=>`A builder of systems and opportunities. Your reading reveals practical intelligence that seeks patterns in human behavior and institutions.`, traits:['Strategic','Pragmatic','Pattern-seeking','Results-focused'], convStyle:'Direct and practical, breaks things into components, looks for leverage points.', boost:{business:3,psychology:1,history:1} },
+  explorer:{ name:'The Explorer', summary:()=>`Moved most by stories of people pushing beyond limits. You find life most vivid at the edges — in wilderness, in extremity, in places most people never go.`, traits:['Bold','Concrete','Enthusiastic','Experiential'], convStyle:"Enthusiastic and concrete, loves stories of real experiences, asks 'what happened next?'", boost:{adventure:3,history:1,culture:1} },
+};
+
+function detectThemes(books) {
+  const sc = {}; Object.keys(KW).forEach(t=>sc[t]=0);
+  books.forEach(b => {
+    const tl = b.title.toLowerCase(), nl = (b.notes||'').toLowerCase();
+    for(const[k,v] of Object.entries(KNOWN)) {
+      if(tl.includes(k)||k.includes(tl.slice(0,Math.min(tl.length,14)))){v.forEach(t=>{if(sc[t]!==undefined)sc[t]+=3;});break;}
+    }
+    const txt = tl+' '+nl;
+    Object.entries(KW).forEach(([th,kws])=>kws.forEach(kw=>{if(txt.includes(kw))sc[th]+=1;}));
+  });
+  return sc;
+}
+function determineArch(sc) {
+  let best='observer', bestS=-1;
+  Object.entries(ARCHETYPES).forEach(([k,a])=>{
+    let s=0; Object.entries(a.boost).forEach(([t,w])=>{s+=(sc[t]||0)*w;});
+    if(s>bestS){bestS=s;best=k;}
+  });
+  return best;
+}
+function generatePersona(books) {
+  if(!books||books.length===0) return null;
+  const sc = detectThemes(books);
+  const ak = determineArch(sc);
+  const a = ARCHETYPES[ak];
+  const max = Math.max(...Object.values(sc),1);
+  const themes = Object.entries(sc).filter(([,v])=>v>0).sort(([,a],[,b])=>b-a).slice(0,5)
+    .map(([th,v])=>({theme:th.charAt(0).toUpperCase()+th.slice(1).replace('_',' '),pct:Math.round(v/max*100)}));
+  return { ak, name:a.name, summary:a.summary(books), traits:a.traits, convStyle:a.convStyle, themes, defBooks:books.slice(0,3) };
+}
+
+// ════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════
+let S = {
+  user:{name:'',bio:'',apiKey:'',sub:'free'},
+  books:[], persona:null, chats:{}, route:'books', chatTarget:null, lang:'en'
+};
+function loadS(){const d=localStorage.getItem('ls2');if(d){try{const p=JSON.parse(d);Object.assign(S,p);}catch(e){}}}
+function saveS(){localStorage.setItem('ls2',JSON.stringify(S));}
+
+// ════════════════════════════════════════════════════════
+// AI ENGINE
+// ════════════════════════════════════════════════════════
+function pickResp(msg, uid) {
+  const u = COMMUNITY.find(u=>u.id===uid); if(!u) return "Tell me more...";
+  const m = msg.toLowerCase(), rs = u.responses;
+  const kw = [
+    [['think','feel','intuition','gut','fast','slow'],0],[['stress','worry','fear','anxious','fiction'],1],
+    [['control','can\'t','stuck','change','fix'],2],[['try','start','begin','risk','afraid'],3],
+    [['lose','loss','lost','miss'],4],[['meaning','purpose','why','point'],3],
+    [['wait','time','patient'],rs.length-1],[['alone','lonely','solitude'],1],
+    [['choose','choice','decide','path'],2],[['love','connection','person'],3],
+  ];
+  for(const[kws,i] of kw){ if(kws.some(k=>m.includes(k))&&i<rs.length) return rs[i]; }
+  return rs[Math.floor(Math.random()*rs.length)];
+}
+async function callClaude(prompt, img) {
+  const msgs = img
+    ? [{role:'user',content:[{type:'image',source:{type:'base64',media_type:img.type,data:img.data}},{type:'text',text:prompt}]}]
+    : [{role:'user',content:prompt}];
+  const model = img ? 'claude-sonnet-4-6' : 'claude-haiku-4-5-20251001';
+  const r = await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'content-type':'application/json','x-api-key':S.user.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model,max_tokens:img?1200:220,messages:msgs})
+  });
+  if(!r.ok) throw new Error('API '+r.status);
+  const d=await r.json(); return d.content[0].text;
+}
+async function aiResp(msg, uid) {
+  const u=COMMUNITY.find(u=>u.id===uid); if(!u) return "Interesting...";
+  if(S.user.apiKey){
+    const myB=S.books.map(b=>b.title).join(', ')||'various books';
+    const prompt=`You are ${u.name}, shaped by: ${u.books.join(', ')}.\nArchetype: "${u.archetype}": ${u.summary}\nStyle: ${u.convStyle}\n\nA reader (who has read: ${myB}) says:\n"${msg}"\n\nReply in character (2-4 sentences). Reference your books naturally. End with a question. Reply in the same language as the message.`;
+    try{return await callClaude(prompt);}catch(e){console.warn('API fail:',e.message);}
+  }
+  return pickResp(msg,uid);
+}
+
+// ════════════════════════════════════════════════════════
+// BOOKSHELF PHOTO SCANNER
+// ════════════════════════════════════════════════════════
+async function resizeImg(file, maxW=1600) {
+  return new Promise(res=>{
+    const img=new Image(), url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const r=Math.min(maxW/img.width,maxW/img.height,1);
+      const c=document.createElement('canvas');
+      c.width=img.width*r; c.height=img.height*r;
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      c.toBlob(b=>res(b),'image/jpeg',0.82);
+      URL.revokeObjectURL(url);
+    };
+    img.src=url;
+  });
+}
+async function blobToB64(blob){
+  return new Promise(res=>{
+    const fr=new FileReader();
+    fr.onload=e=>res(e.target.result.split(',')[1]);
+    fr.readAsDataURL(blob);
+  });
+}
+async function handleShelfPhoto(inp) {
+  const file = inp.files[0]; if(!file) return;
+  inp.value='';
+  if(!S.user.apiKey){showModal(`<div class="mh"><div class="mt">📸 Bookshelf Scanner</div></div><div class="mbody"><p style="color:var(--text2);line-height:1.75;margin-bottom:20px">${t('scanNeedKey')}</p><button class="btn btn-p" onclick="closeModal();navigate('settings')">${t('settings')} →</button></div>`); return;}
+  // Show loading
+  showModal(`<div class="mbody scan-loading"><span class="scan-spinner">📚</span><h3>${t('scanLoading')}</h3><p>${t('scanLoadingSub')}</p></div>`,true);
+  try {
+    const resized = await resizeImg(file);
+    const b64 = await blobToB64(resized);
+    const prompt = `You are analyzing a photo of a bookshelf. Identify every visible book spine. For each book, extract the title and author (if visible). Even partial text is fine — make your best guess.
+
+Return ONLY a JSON array, nothing else:
+[{"title":"Book Title","author":"Author Name"},...]
+
+Include all books you can identify, even partially. If only the title is visible, leave author as "".`;
+    const raw = await callClaude(prompt, {type:'image/jpeg',data:b64});
+    const match = raw.match(/\[[\s\S]*\]/);
+    if(!match) throw new Error('no json');
+    const found = JSON.parse(match[0]);
+    if(!found.length) throw new Error('empty');
+    showScanResults(found);
+  } catch(e) {
+    showModal(`<div class="mh"><div class="mt">📸 ${t('scanLoading').replace('...','')}</div></div><div class="mbody"><p style="color:var(--red);margin-bottom:16px">${t('scanFail')}</p><button class="btn btn-s" onclick="closeModal()">${t('settings').replace('設定','閉じる').replace('Settings','Close')}</button></div>`);
+  }
+}
+function showScanResults(books) {
+  const items = books.map((b,i)=>`<div class="sbl-item">
+    <input type="checkbox" class="sbl-cb" id="sbl-${i}" checked>
+    <div class="sbl-ttl" contenteditable="true">${esc(b.title)}</div>
+    <div class="sbl-auth">${esc(b.author||'')}</div>
+  </div>`).join('');
+  showModal(`
+    <div class="mh">
+      <div class="mt">📸 ${t('scanFound',{n:books.length})}</div>
+      <div class="ms">${t('scanFoundSub')}</div>
+    </div>
+    <div class="mbody">
+      <div class="scan-book-list">${items}</div>
+      <div class="scan-note">✏️ Tap any title to edit before adding.</div>
+      <div style="margin-top:16px;display:flex;gap:10px">
+        <button class="btn btn-p" onclick="addScannedBooks(${books.length})" style="flex:1">${t('addSelected',{n:books.length})}</button>
+        <button class="btn btn-s" onclick="closeModal()">Cancel</button>
+      </div>
+    </div>
+  `,true);
+  // Update count label dynamically
+  document.querySelectorAll('.sbl-cb').forEach(cb=>{
+    cb.addEventListener('change',()=>{
+      const n=document.querySelectorAll('.sbl-cb:checked').length;
+      const btn=document.querySelector('[onclick^="addScannedBooks"]');
+      if(btn) btn.textContent=t('addSelected',{n});
+    });
+  });
+}
+function addScannedBooks(total) {
+  let added=0;
+  for(let i=0;i<total;i++){
+    const cb=document.getElementById('sbl-'+i);
+    if(!cb||!cb.checked) continue;
+    const row=cb.closest('.sbl-item');
+    const title=row.querySelector('.sbl-ttl')?.textContent?.trim();
+    const author=row.querySelector('.sbl-auth')?.textContent?.trim();
+    if(!title) continue;
+    S.books.unshift({id:'bk_'+Date.now()+'_'+i,title,author:author||'',coverId:null,notes:'',dateAdded:Date.now()});
+    added++;
+  }
+  S.persona=generatePersona(S.books);
+  saveS(); closeModal(); renderView(); updateNav();
+  showToast(S.lang==='ja'?`${added}冊追加しました 📚`:`Added ${added} books 📚`);
+}
+
+// ════════════════════════════════════════════════════════
+// ROUTER
+// ════════════════════════════════════════════════════════
+function navigate(route, param) {
+  S.route=route; if(param) S.chatTarget=param;
+  renderView(); updateNav();
+}
+function renderView() {
+  const mc=document.getElementById('mc'); if(!mc) return;
+  switch(S.route){
+    case 'books':     mc.innerHTML=vBooks(); break;
+    case 'persona':   mc.innerHTML=vPersona(); break;
+    case 'community': mc.innerHTML=vComm(); break;
+    case 'messages':  mc.innerHTML=vMsgs(); break;
+    case 'settings':  mc.innerHTML=vSett(); break;
+    default:          mc.innerHTML=vBooks();
+  }
+  if(S.route==='messages') scrollBottom();
+}
+function updateNav() {
+  document.querySelectorAll('.nav-item,.mn-item').forEach(el=>el.classList.toggle('active',el.dataset.route===S.route));
+  const n=document.getElementById('uc-name'), av=document.getElementById('uc-av');
+  if(n) n.textContent=S.user.name||'Reader';
+  if(av) av.textContent=(S.user.name||'R').charAt(0).toUpperCase();
+  const b=document.getElementById('bk-badge');
+  if(b){b.textContent=S.books.length;b.style.display=S.books.length>0?'inline-block':'none';}
+  // i18n DOM elements
+  document.querySelectorAll('[data-i]').forEach(el=>{
+    const k=el.getAttribute('data-i'); const v=t(k); if(v) el.textContent=v;
+  });
+  // lang toggle
+  document.getElementById('lang-en')?.classList.toggle('active',S.lang==='en');
+  document.getElementById('lang-ja')?.classList.toggle('active',S.lang==='ja');
+}
+function setLang(l){ S.lang=l; saveS(); updateNav(); renderView(); }
+
+// ════════════════════════════════════════════════════════
+// VIEWS
+// ════════════════════════════════════════════════════════
+function vBooks(){
+  const bks=S.books;
+  const cards=bks.map(b=>{
+    const init=b.title.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+    const grad=`linear-gradient(135deg,hsl(${(b.title.charCodeAt(0)*37)%360},35%,25%),hsl(${(b.title.charCodeAt(0)*37+120)%360},30%,20%))`;
+    const cov=b.coverId
+      ?`<img class="book-cover" src="https://covers.openlibrary.org/b/id/${b.coverId}-M.jpg" alt="" onerror="this.style.display='none';this.nextSibling.style.display='flex'"><div class="bcp" style="background:${grad};display:none"><span class="bcp-init">${init}</span><span class="bcp-ttl">${esc(b.title)}</span></div>`
+      :`<div class="bcp" style="background:${grad}"><span class="bcp-init">${init}</span><span class="bcp-ttl">${esc(b.title)}</span></div>`;
+    return`<div class="book-card" title="${esc(b.title)}">${cov}<div class="book-info"><div class="book-ttl">${esc(b.title)}</div><div class="book-auth">${esc(b.author||'')}</div></div><button class="book-del" onclick="delBook('${b.id}')">✕</button></div>`;
+  }).join('');
+  const empty=bks.length===0?`<div class="empty-st"><div class="empty-icon">📖</div><h3>${t('booksEmpty')}</h3><p>${t('booksEmptySub')}</p><button class="btn btn-p" onclick="showAddBook()">${t('addFirst')}</button></div>`:'';
+  return`<div class="page">
+    <div class="page-hdr">
+      <div><div class="page-title">${t('myBooks')}</div><div class="page-sub">${bks.length} ${S.lang==='ja'?'冊':'book'+(bks.length===1?'':'s')} · ${bks.length<3?`${t('addFirst').replace('最初の本を追加する','あと'+(3-bks.length)+'冊で')}${bks.length<3&&S.lang==='en'?`Add ${3-bks.length} more to unlock your persona`:bks.length<3&&S.lang==='ja'?`ペルソナが解放されます`:''}`:'Persona active ✦'}</div></div>
+      <div class="page-hdr-actions">
+        <button class="btn btn-s btn-sm" onclick="document.getElementById('shelf-input').click()">📸 ${S.lang==='ja'?'本棚スキャン':'Scan Shelf'}</button>
+        <button class="btn btn-p btn-sm" onclick="showAddBook()">${t('addBook')}</button>
+      </div>
+    </div>
+    ${empty}
+    ${bks.length>0?`<div class="books-grid">${cards}<div class="add-card" onclick="showAddBook()"><span class="add-card-icon">+</span><span class="add-card-lbl">${t('addBook')}</span></div></div>`:''}
+  </div>`;
+}
+
+function vPersona(){
+  const p=S.persona, n=S.books.length;
+  if(n===0) return`<div class="persona-page"><div style="text-align:center;padding:70px 20px"><div style="font-size:52px;margin-bottom:20px;opacity:0.4">✨</div><div class="page-title" style="margin-bottom:12px">${t('personaWaiting')}</div><p style="color:var(--text2);line-height:1.8;max-width:380px;margin:0 auto 24px;font-size:15px">${t('personaWaitingSub')}</p><button class="btn btn-p" onclick="navigate('books')">${t('goToBooks')}</button></div></div>`;
+  const themes=(p?.themes||[]).map(th=>`<div class="theme-bar"><div class="th-name">${esc(th.theme)}</div><div class="th-track"><div class="th-fill" style="width:${th.pct}%"></div></div><div class="th-pct">${th.pct}%</div></div>`).join('');
+  const traits=(p?.traits||[]).map(t=>`<span class="trait">${esc(t)}</span>`).join('');
+  const def=(p?.defBooks||[]).map(b=>`<span class="def-book">📖 ${esc(b.title)}</span>`).join('');
+  return`<div class="persona-page">
+    <div class="archetype-label">${t('archLabel')}</div>
+    <div class="archetype-name">${esc(p?.name||'...')}</div>
+    <div class="persona-sum">${esc(p?.summary||'')}</div>
+    <div class="psec"><div class="psec-ttl">${t('traitsTtl')}</div><div class="traits-row">${traits}</div></div>
+    ${themes?`<div class="psec"><div class="psec-ttl">${t('themesTtl')}</div>${themes}</div>`:''}
+    <div class="psec"><div class="psec-ttl">${t('convTtl')}</div><div class="conv-box">"${esc(p?.convStyle||'')}"</div></div>
+    ${def?`<div class="psec"><div class="psec-ttl">${t('defBooksTtl')}</div><div class="def-books">${def}</div></div>`:''}
+    <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border2)">
+      <button class="btn btn-s btn-sm" onclick="navigate('books')">${t('addBook')}</button>
+      <button class="btn btn-g btn-sm" onclick="sharePersona()">${t('sharePersona')}</button>
+    </div>
+  </div>`;
+}
+
+function vComm(){
+  const cards=COMMUNITY.map(u=>{
+    const tags=u.books.slice(0,3).map(b=>`<span class="uc-tag">${esc(b)}</span>`).join('');
+    return`<div class="user-card" onclick="showProfile('${u.id}')">
+      <div class="uc-hdr"><div class="uc-av" style="background:${u.grad}">${u.initials}</div><div><div class="uc-name">${esc(u.name)}</div><div class="uc-loc">${esc(u.location)}</div></div></div>
+      <div class="uc-arch">${esc(u.archetype)}</div>
+      <div class="uc-books">${tags}</div>
+      <div class="uc-foot"><div class="uc-online">${S.lang==='ja'?'AIがいつでも対応':'AI always available'}</div><button class="btn btn-s btn-sm" onclick="event.stopPropagation();startChat('${u.id}')">${S.lang==='ja'?'メッセージ':'Message'}</button></div>
+    </div>`;
+  }).join('');
+  return`<div class="page-wide">
+    <div class="page-hdr"><div><div class="page-title">${t('community')}</div><div class="page-sub">${t('commSub')}</div></div></div>
+    <div class="comm-grid">${cards}</div>
+    <div style="margin-top:28px;padding:18px 20px;background:var(--accent-gl);border:1px solid rgba(201,145,58,0.18);border-radius:var(--radius);text-align:center">
+      <p style="font-size:14px;color:var(--text2);margin-bottom:12px">${S.lang==='ja'?'✦ LitSoulが成長するにつれ、世界中の読書家が参加します。':'✦ Real readers join as LitSoul grows. All personas are built from their actual book libraries.'}</p>
+      <button class="btn btn-p btn-sm" onclick="showUpgrade()">${S.lang==='ja'?'友達を招待 · Soulにアップグレード':'Invite Friends · Upgrade to Soul'}</button>
+    </div>
+  </div>`;
+}
+
+function vMsgs(){
+  const ids=Object.keys(S.chats), tgt=S.chatTarget;
+  if(!tgt&&ids.length===0) return`<div class="chat-layout"><div class="chat-empty" style="flex:1"><div class="chat-empty-icon">💬</div><p>${t('noConvs')}<br>${t('noConvsSub')}</p><button class="btn btn-p" style="margin-top:12px" onclick="navigate('community')">${t('browsComm')}</button></div></div>`;
+  const listItems=ids.map(uid=>{
+    const u=COMMUNITY.find(u=>u.id===uid); if(!u) return'';
+    const msgs=S.chats[uid]||[]; const last=msgs[msgs.length-1];
+    return`<div class="cli ${tgt===uid?'active':''}" onclick="S.chatTarget='${uid}';renderView()">
+      <div class="cli-av" style="background:${u.grad}">${u.initials}</div>
+      <div><div class="cli-name">${esc(u.name)}</div><div class="cli-prev">${esc((last?.text||'').slice(0,45))}</div></div>
+    </div>`;
+  }).join('');
+  const tu=tgt?COMMUNITY.find(u=>u.id===tgt):null;
+  const msgs=tgt?(S.chats[tgt]||[]):[];
+  const bubbles=msgs.map(m=>{
+    const mine=m.from==='me';
+    return`<div class="msg-w ${mine?'mine':'theirs'}">
+      <div class="msg-b">${esc(m.text)}</div>
+      ${m.isAI?`<div class="msg-ai">${t('aiTag',{name:tu?.name||''})}</div>`:''}
+      <div class="msg-meta">${new Date(m.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div>
+    </div>`;
+  }).join('');
+  const win=tu?`
+    <div class="chat-hdr">
+      <div class="chat-hdr-av" style="background:${tu.grad}">${tu.initials}</div>
+      <div><div class="chat-hdr-name">${esc(tu.name)}</div><div class="chat-hdr-sub">${esc(tu.archetype)} · ${esc(tu.location)}</div></div>
+      <div class="chat-hdr-badge">✦ AI Persona</div>
+    </div>
+    <div class="chat-msgs" id="cms">${bubbles}<div id="typing-sl"></div></div>
+    <div class="chat-inp-area">
+      <div class="chat-inp-note">${t('msgNote')}</div>
+      <div class="chat-inp-row">
+        <textarea class="chat-inp" id="ci" placeholder="${t('msgPlaceholder')}" rows="1" onkeydown="chatKey(event)"></textarea>
+        <button class="chat-send" onclick="sendMsg()">↑</button>
+      </div>
+    </div>`:`<div class="chat-empty"><div class="chat-empty-icon">←</div><p>${S.lang==='ja'?'会話を選んでください':'Select a conversation'}</p></div>`;
+  return`<div class="chat-layout">
+    ${ids.length>0?`<div class="chat-list"><div class="chat-list-hdr">${t('msgsSub')}</div><div class="chat-list-items">${listItems}</div><div class="cli-new"><button class="btn btn-s btn-sm" style="width:100%" onclick="navigate('community')">+ ${S.lang==='ja'?'新しい会話':'New conversation'}</button></div></div>`:''}
+    <div class="chat-window">${win}</div>
+  </div>`;
+}
+
+function vSett(){
+  const u=S.user;
+  return`<div class="page">
+    <div class="page-hdr"><div class="page-title">${t('settings')}</div></div>
+    <div class="sett-sec">
+      <div class="sett-ttl">${t('settProfile')}</div>
+      <div class="fg"><label class="fl">${S.lang==='ja'?'お名前':'Your Name'}</label><input class="fi" id="s-name" type="text" value="${esc(u.name)}" maxlength="40"></div>
+      <div class="fg"><label class="fl">${S.lang==='ja'?'自己紹介（任意）':'Bio (optional)'}</label><input class="fi" id="s-bio" type="text" value="${esc(u.bio||'')}" maxlength="120"></div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn btn-p btn-sm" onclick="saveProfile()">${t('save')}</button>
+        <span id="prof-ok" style="font-size:13px;color:var(--green);display:none">✓</span>
+      </div>
+    </div>
+    <div class="sett-sec">
+      <div class="sett-ttl">${t('settAI')}</div>
+      <div class="apibox">
+        <div class="apibox-ttl">✦ ${S.lang==='ja'?'本物のAI会話を解放':'Unlock Real AI Conversations'}</div>
+        <div class="apibox-desc">${S.lang==='ja'?'デフォルトでは、精巧に作られた文学的ペルソナを使用します。本物のClaude AI返答のために、AnthropicのAPIキーを追加してください。キーはブラウザに保存され、サーバーには送られません。':'By default, LitSoul uses carefully crafted literary personas. For genuine Claude AI responses, add your Anthropic API key. Stored in your browser only.'}</div>
+        <div class="fg" style="margin-bottom:0"><label class="fl">${S.lang==='ja'?'AnthropicのAPIキー（任意）':'Anthropic API Key (optional)'}</label><input class="fi" id="s-key" type="password" value="${esc(u.apiKey||'')}" placeholder="sk-ant-..."><div class="fn">${S.lang==='ja'?'console.anthropic.com でキーを取得 · ブラウザのみに保存':'Get your key at console.anthropic.com · Never sent to our servers'}</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn btn-p btn-sm" onclick="saveKey()">${t('save')}</button>
+        ${u.apiKey?`<span style="font-size:13px;color:var(--green)">✓ Real AI active</span>`:`<span style="font-size:13px;color:var(--text3)">${S.lang==='ja'?'デモモード使用中':'Using demo personas'}</span>`}
+      </div>
+    </div>
+    <div class="sett-sec">
+      <div class="sett-ttl">${t('settPlan')}</div>
+      <div class="plan-row">
+        <div><div class="plan-name">Free Plan</div><div class="plan-det">${S.lang==='ja'?'5冊 · 月10回の会話 · 基本ペルソナ':'5 books · 10 conversations/month · Basic persona'}</div></div>
+        <button class="btn btn-p btn-sm" onclick="showUpgrade()">${S.lang==='ja'?'アップグレード':'Upgrade to Soul'}</button>
+      </div>
+    </div>
+    <div class="sett-sec">
+      <div class="sett-ttl">${t('settData')}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-s btn-sm" onclick="exportData()">${t('exportData')}</button>
+        <button class="btn btn-d btn-sm" onclick="clearData()">${t('clearData')}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════
+// MODALS
+// ════════════════════════════════════════════════════════
+function showModal(html,center){
+  const mb=document.getElementById('mb'),mc=document.getElementById('mc-inner'),mo=document.getElementById('mo');
+  mb.classList.toggle('mb-center',!!center);
+  mc.innerHTML=html; mo.classList.remove('hidden');
+}
+function closeModal(){document.getElementById('mo').classList.add('hidden');document.getElementById('mc-inner').innerHTML='';}
+
+function showAddBook(){
+  const sug=POPULAR_BOOKS.map(b=>`<div class="sug-item" onclick="quickAddBook(${JSON.stringify(b).replace(/"/g,'&quot;')})"><div class="sug-ttl">${esc(b.title)}</div><div class="sug-auth">${esc(b.author)}</div></div>`).join('');
+  showModal(`
+    <div class="mh"><div class="mt">${S.lang==='ja'?'本を追加':'Add a Book'}</div><div class="ms">${S.lang==='ja'?'タイトル・著者名・うろ覚えでも検索できます':'Search by title, author, or a vague memory'}</div></div>
+    <div class="mbody">
+      <button class="btn-cam" onclick="document.getElementById('shelf-input').click()">📸 ${t('scanShelf')}</button>
+      <div class="si-row">
+        <input class="si" id="bsi" type="text" placeholder="${S.lang==='ja'?'タイトルや著者名...':'Title, author, or a memory...'}" oninput="debSearch(this.value)" autocomplete="off">
+        <button class="btn btn-p" onclick="doSearch(document.getElementById('bsi').value)">${S.lang==='ja'?'検索':'Search'}</button>
+      </div>
+      <div id="sr-area">
+        <div class="sug-lbl">${t('sugLabel')}</div>
+        <div class="sug-grid">${sug}</div>
+      </div>
+      <div class="manual-row">
+        <div class="manual-ttl">${S.lang==='ja'?'または手動で追加:':'Or add manually:'}</div>
+        <div class="manual-inputs">
+          <input class="si" id="m-ttl" type="text" placeholder="${S.lang==='ja'?'タイトル':'Title'}" style="flex:2">
+          <input class="si" id="m-auth" type="text" placeholder="${S.lang==='ja'?'著者':'Author'}" style="flex:1">
+          <button class="btn btn-s" onclick="addManual()">${S.lang==='ja'?'追加':'Add'}</button>
+        </div>
+        <input class="si" id="m-notes" type="text" placeholder="${S.lang==='ja'?'メモ（この本について感じたこと...）':'Notes / what moved you... (optional)'}" style="width:100%;margin-top:7px">
+      </div>
+    </div>
+  `);
+  setTimeout(()=>document.getElementById('bsi')?.focus(),60);
+}
+
+let sTimer;
+function debSearch(v){clearTimeout(sTimer);if(v.length<2)return;sTimer=setTimeout(()=>doSearch(v),480);}
+async function doSearch(q){
+  if(!q||q.trim().length<2) return;
+  const a=document.getElementById('sr-area'); if(!a) return;
+  a.innerHTML=`<div style="text-align:center;padding:20px;color:var(--text3)">${S.lang==='ja'?'検索中...':'Searching...'}</div>`;
+  try{
+    const r=await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&fields=title,author_name,isbn,cover_i,first_publish_year&limit=8`);
+    const d=await r.json();
+    if(!d.docs?.length){a.innerHTML=`<div style="text-align:center;padding:20px;color:var(--text3)">${S.lang==='ja'?'見つかりませんでした。手動で追加してください。':'No results. Try adding manually below.'}</div>`;return;}
+    a.innerHTML='<div style="display:flex;flex-direction:column;gap:8px">'+d.docs.map(doc=>{
+      const tt=doc.title||'', au=(doc.author_name||[''])[0], yr=doc.first_publish_year||'', ci=doc.cover_i;
+      const cov=ci?`<img class="sr-cov" src="https://covers.openlibrary.org/b/id/${ci}-S.jpg" alt="">`:`<div class="sr-ph">📖</div>`;
+      return`<div class="sri" onclick="addFromSearch(${JSON.stringify({title:tt,author:au,year:yr,coverId:ci}).replace(/"/g,'&quot;')})">
+        ${cov}<div style="flex:1"><div class="sr-ttl">${esc(tt)}</div><div class="sr-auth">${esc(au)}</div><div class="sr-yr">${yr}</div></div><div class="sr-add">+</div>
+      </div>`;
+    }).join('')+'</div>';
+  }catch(e){a.innerHTML=`<div style="text-align:center;padding:20px;color:var(--text3)">${S.lang==='ja'?'検索できません。手動で追加してください。':'Search unavailable. Please add manually.'}</div>`;}
+}
+function quickAddBook(b){addBookObj({title:b.title,author:b.author,coverId:null});}
+function addFromSearch(b){addBookObj({title:b.title,author:b.author||'',coverId:b.coverId||null});}
+function addManual(){
+  const t=document.getElementById('m-ttl')?.value?.trim(), a=document.getElementById('m-auth')?.value?.trim()||'', n=document.getElementById('m-notes')?.value?.trim()||'';
+  if(!t){showToast(S.lang==='ja'?'タイトルを入力してください':'Please enter a title');return;}
+  addBookObj({title:t,author:a,notes:n,coverId:null});
+}
+function addBookObj(b){
+  S.books.unshift({id:'bk_'+Date.now(),title:b.title,author:b.author||'',notes:b.notes||'',coverId:b.coverId||null,dateAdded:Date.now()});
+  S.persona=generatePersona(S.books); saveS(); closeModal(); renderView(); updateNav();
+  showToast(S.lang==='ja'?`「${b.title}」を追加しました 📖`:`Added "${b.title}" 📖`);
+}
+function delBook(id){
+  if(!confirm(S.lang==='ja'?'この本を削除しますか？':'Remove this book?'))return;
+  S.books=S.books.filter(b=>b.id!==id); S.persona=generatePersona(S.books); saveS(); renderView(); updateNav();
+}
+
+function showProfile(uid){
+  const u=COMMUNITY.find(u=>u.id===uid); if(!u) return;
+  const books=u.books.map(b=>`<span class="pm-book">${esc(b)}</span>`).join('');
+  const traits=u.traits.map(t=>`<span class="pm-trait">${esc(t)}</span>`).join('');
+  showModal(`
+    <div class="mh">
+      <div class="pm-hdr">
+        <div class="pm-av" style="background:${u.grad}">${u.initials}</div>
+        <div><div class="pm-name">${esc(u.name)}</div><div class="pm-loc">${esc(u.location)}</div><div class="pm-arch">${esc(u.archetype)}</div></div>
+      </div>
+    </div>
+    <div class="mbody">
+      <div class="pm-sum">${esc(u.summary)}</div>
+      <div class="pm-sec"><div class="pm-sec-lbl">${S.lang==='ja'?'本棚':'Library'}</div><div class="pm-books">${books}</div></div>
+      <div class="pm-sec"><div class="pm-sec-lbl">${t('traitsTtl')}</div><div class="pm-traits">${traits}</div></div>
+      <div class="pm-sec"><div class="pm-sec-lbl">${t('convTtl')}</div><div style="font-size:13px;color:var(--text2);font-style:italic;line-height:1.75">"${esc(u.convStyle)}"</div></div>
+      <div class="pm-foot">
+        <button class="btn btn-p" onclick="closeModal();startChat('${u.id}')">${S.lang==='ja'?'メッセージを送る →':'Send a message →'}</button>
+        <button class="btn btn-g" onclick="closeModal()">${S.lang==='ja'?'閉じる':'Close'}</button>
+      </div>
+    </div>
+  `,true);
+}
+
+function showUpgrade(){
+  showModal(`
+    <div class="mbody" style="text-align:center;padding:36px 28px">
+      <div style="font-size:40px;margin-bottom:14px">✨</div>
+      <div style="font-family:var(--font-serif);font-size:26px;font-weight:700;margin-bottom:8px">${S.lang==='ja'?'Soulにアップグレード':'Upgrade to Soul'}</div>
+      <div style="font-size:15px;color:var(--text2);margin-bottom:28px;line-height:1.75">${S.lang==='ja'?'無制限の本、無制限のAI会話、深いペルソナ分析、多言語接続。':'Unlimited books, unlimited AI conversations, deep persona analytics, and cross-language connections.'}</div>
+      <div style="font-size:46px;font-weight:800;color:var(--accent-l);line-height:1;margin-bottom:4px">$3</div>
+      <div style="font-size:13px;color:var(--text3);margin-bottom:28px">${S.lang==='ja'?'/月 · いつでもキャンセル可':'/month · cancel anytime'}</div>
+      <div style="text-align:left;max-width:300px;margin:0 auto 24px;display:flex;flex-direction:column;gap:9px">
+        ${['Unlimited books','Unlimited AI conversations','Deep persona insights','Cross-language AI','Priority community matching'].map(f=>`<div style="font-size:14px;color:var(--text2)">✓ ${f}</div>`).join('')}
+      </div>
+      <button class="btn btn-p" style="width:100%;font-size:15px;padding:14px" onclick="closeModal();alert('Stripe integration coming soon!')">${S.lang==='ja'?'7日間無料トライアルを始める →':'Start 7-day Free Trial →'}</button>
+      <div style="font-size:12px;color:var(--text3);margin-top:10px">Powered by Stripe</div>
+    </div>
+  `,true);
+}
+
+// ════════════════════════════════════════════════════════
+// MESSAGING
+// ════════════════════════════════════════════════════════
+function startChat(uid){
+  if(!S.chats[uid])S.chats[uid]=[]; S.chatTarget=uid; S.route='messages'; saveS(); renderView(); updateNav(); scrollBottom();
+}
+function chatKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}}
+async function sendMsg(){
+  const inp=document.getElementById('ci'), text=inp?.value?.trim();
+  if(!text||!S.chatTarget) return;
+  inp.value=''; inp.style.height='';
+  const uid=S.chatTarget;
+  if(!S.chats[uid])S.chats[uid]=[];
+  S.chats[uid].push({from:'me',text,ts:Date.now(),isAI:false});
+  saveS(); renderView(); scrollBottom();
+  setTimeout(()=>{
+    const sl=document.getElementById('typing-sl');
+    if(sl)sl.innerHTML=`<div class="msg-w theirs"><div class="typing-ind"><div class="td"></div><div class="td"></div><div class="td"></div></div></div>`;
+    scrollBottom();
+  },80);
+  const delay=1100+Math.random()*1600;
+  setTimeout(async()=>{
+    const resp=await aiResp(text,uid);
+    S.chats[uid].push({from:uid,text:resp,ts:Date.now(),isAI:true});
+    saveS(); renderView(); scrollBottom();
+  },delay);
+}
+function scrollBottom(){setTimeout(()=>{const el=document.getElementById('cms');if(el)el.scrollTop=el.scrollHeight;},60);}
+
+// ════════════════════════════════════════════════════════
+// SETTINGS ACTIONS
+// ════════════════════════════════════════════════════════
+function saveProfile(){
+  const n=document.getElementById('s-name')?.value?.trim(), b=document.getElementById('s-bio')?.value?.trim();
+  if(n)S.user.name=n; S.user.bio=b||''; saveS(); updateNav();
+  const ok=document.getElementById('prof-ok');if(ok){ok.style.display='inline';setTimeout(()=>ok.style.display='none',2000);}
+  showToast(t('profileSaved'));
+}
+function saveKey(){
+  const k=document.getElementById('s-key')?.value?.trim(); S.user.apiKey=k||''; saveS(); renderView();
+  showToast(k?t('apiSaved'):(S.lang==='ja'?'APIキーを削除しました':'API key cleared'));
+}
+function sharePersona(){
+  const p=S.persona; if(!p) return;
+  const tx=`My LitSoul Persona: ${p.name}\n\n${p.summary}\n\nTraits: ${p.traits.join(', ')}\n\nCreate yours at LitSoul`;
+  if(navigator.share){navigator.share({title:'My LitSoul Persona',text:tx}).catch(()=>{});}
+  else if(navigator.clipboard){navigator.clipboard.writeText(tx).then(()=>showToast(S.lang==='ja'?'コピーしました！':'Copied to clipboard!'));}
+  else{prompt('Copy your persona:',tx);}
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='litsoul-data.json';a.click();
+}
+function clearData(){
+  if(!confirm(S.lang==='ja'?'すべてのデータを削除しますか？この操作は元に戻せません。':'Delete all data? This cannot be undone.'))return;
+  localStorage.removeItem('ls2');location.reload();
+}
+
+// ════════════════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════════════════
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function showToast(msg){
+  const el=document.createElement('div');
+  el.className='toast';
+  el.textContent=msg;
+  document.body.appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(-50%) translateY(10px)';setTimeout(()=>el.remove(),300);},2400);
+}
+
+// ════════════════════════════════════════════════════════
+// EVENTS
+// ════════════════════════════════════════════════════════
+document.addEventListener('click',e=>{
+  const r=e.target.closest('[data-route]')?.dataset.route;
+  if(r) navigate(r);
+});
+document.getElementById('mo').addEventListener('click',e=>{
+  if(e.target===document.getElementById('mo'))closeModal();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+// Auto-resize chat textarea
+document.addEventListener('input',e=>{
+  if(e.target.id==='ci'){e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px';}
+});
+
+// ════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════
+loadS();
+// Detect browser language
+if(!S.lang){S.lang=navigator.language?.startsWith('ja')?'ja':'en';}
+
+if(S.user.name){
+  document.getElementById('ob').classList.add('hidden');
+  const ma=document.getElementById('main-app');
+  ma.style.display='flex';
+  updateNav(); navigate(S.route||'books');
+} else {
+  const oi=document.getElementById('ob-inp');
+  if(oi)oi.addEventListener('keydown',e=>{if(e.key==='Enter')completeOB();});
+  // Detect language for onboarding
+  if(navigator.language?.startsWith('ja')){S.lang='ja';}
+}
+function completeOB(def){
+  const v=document.getElementById('ob-inp')?.value?.trim();
+  S.user.name=def||v||'Reader'; saveS();
+  document.getElementById('ob').classList.add('hidden');
+  const ma=document.getElementById('main-app');ma.style.display='flex';
+  updateNav(); navigate('books');
+}
+</script>
+</body>
+</html>

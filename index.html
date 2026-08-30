@@ -1,90 +1,262 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Progate</title>
-  <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous">
-  <link rel="stylesheet" type="text/css" href="stylesheet.css">
+  <title>LitSoul — Your books. Your soul. Your world.</title>
+  <meta name="description" content="Log what you read. Let AI build your literary persona. Connect with readers worldwide through AI-powered conversations.">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="stylesheet.css">
 </head>
 <body>
-  <header>
-    <div class="container">
-      <div class="header-left">
-        <img class="logo" src="https://prog-8.com/images/html/advanced/main_logo.png">
+
+  <nav class="landing-nav">
+    <div class="nav-container">
+      <div class="nav-logo">LitSoul</div>
+      <div class="nav-links">
+        <a href="#how">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="app.html" class="btn-nav">Open App →</a>
       </div>
-      <span class="fa fa-bars menu-icon"></span>
-      <div class="header-right">
-        <a href="#">レッスン</a>
-        <a href="#">新規登録</a>
-        <a href="#" class="login">ログイン</a>
-      </div>
+      <button class="nav-mobile-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
     </div>
-  </header>
-  <div class="top-wrapper">
-    <div class="container">
-      <h1>LEARN TO CODE.<br>LEARN TO BE CREATIVE.</h1>
-      <p>Progateはオンラインプログラミング学習サービスです。<br>初心者にもやさしいスライドとレッスンで、ウェブサービスを作りながらプログラミングを学んでいきましょう。</p>
-      <div class="btn-wrapper">
-        <a href="#" class="btn signup">新規登録はこちら</a>
-        <p>or</p>
-        <a href="#" class="btn facebook"><span class="fa fa-facebook"></span>Facebookで登録</a>
-        <a href="#" class="btn twitter"><span class="fa fa-twitter"></span>Twitterで登録</a>
-      </div>
-    </div>
-  </div>
-  <div class="lesson-wrapper">
-    <div class="container">
-      <div class="heading">
-        <h2>Learn Where to Get Started!</h2>
-      </div>
-      <div class="lessons">
-        <div class="lesson">
-          <div class="lesson-icon">
-            <img src="https://prog-8.com/images/html/advanced/html.png">
-            <p>HTML & CSS</p>
-          </div>
-          <p class="text-contents">ウェブページの作成に使用される言語です。HTMLとCSSを組み合わせることで、静的なページを作り上げることができます。</p>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-bg-grid"></div>
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="hero-badge">✦ AI-Powered Reading Community</div>
+        <h1>Your books shape<br><em>who you are.</em><br>Let the world know.</h1>
+        <p class="hero-sub">Log what you read. Let AI build your literary persona. Connect with readers worldwide — conversations powered by AI, always instant, always <em>you</em>.</p>
+        <div class="hero-cta">
+          <a href="app.html" class="btn-primary">Start free →</a>
+          <a href="#how" class="btn-ghost">See how it works</a>
         </div>
-        <div class="lesson">
-          <div class="lesson-icon">
-            <img src="https://prog-8.com/images/html/advanced/jQuery.png">
-            <p>jQuery</p>
-          </div>
-          <p class="text-contents">素敵な動きを手軽に実装できるJavaScriptライブラリです。 アニメーション効果をつけたり、Ajax（エイジャックス）を使って外部ファイルを読み込んだりと色々なことができます。</p>
-        </div>
-        <div class="lesson">
-          <div class="lesson-icon">
-            <img src="https://prog-8.com/images/html/advanced/ruby.png">
-            <p>Ruby</p>
-          </div>
-          <p class="text-contents">オープンソースの動的なプログラミング言語で、 シンプルさと高い生産性を備えています。大きなWebアプリケーションから小さな日用ツールまで、さまざまなソフトウェアを作ることができます。</p>
-        </div>
-        <div class="lesson">
-          <div class="lesson-icon">
-            <img src="https://prog-8.com/images/html/advanced/php.png">
-            <p>PHP</p>
-          </div>
-          <p class="text-contents">HTMLだけではページの内容を変えることはできません。PHPはHTMLにプログラムを埋め込み、それを可能にします。</p>
+        <div class="hero-proof">
+          <div class="proof-item"><strong>AI</strong><span>Always online</span></div>
+          <div class="proof-divider"></div>
+          <div class="proof-item"><strong>$3</strong><span>Per month</span></div>
+          <div class="proof-divider"></div>
+          <div class="proof-item"><strong>∞</strong><span>Connections</span></div>
         </div>
       </div>
-      <div class="clear"></div>
-    </div>
-  </div>
-  <div class="message-wrapper">
-    <div class="container">
-      <div class="heading">
-        <h2>さぁ、あなたもProgateでプログラミングを学んでみませんか?</h2>
-        <h3>Let's learn to code, learn to be creative!</h3>
+
+      <div class="hero-visual">
+        <div class="visual-card persona-card-demo">
+          <div class="vc-header">
+            <div class="vc-avatar">AK</div>
+            <div>
+              <div class="vc-name">Akira Tanaka</div>
+              <div class="vc-loc">Tokyo, Japan 🇯🇵</div>
+            </div>
+          </div>
+          <div class="vc-archetype">The Melancholic Dreamer</div>
+          <div class="vc-books">
+            <span class="book-chip">Norwegian Wood</span>
+            <span class="book-chip">1Q84</span>
+            <span class="book-chip">Kokoro</span>
+          </div>
+        </div>
+
+        <div class="visual-chat">
+          <div class="chat-bubble-in">What do you think about solitude?</div>
+          <div class="chat-bubble-out">
+            <p>There's a scene in Norwegian Wood where Toru realizes some losses just become part of you... I think solitude is like that. Not emptiness — a kind of fullness.</p>
+            <span class="ai-tag">✦ AI · Akira's literary voice</span>
+          </div>
+        </div>
+
+        <div class="visual-card persona-card-demo card-2">
+          <div class="vc-header">
+            <div class="vc-avatar sc">SC</div>
+            <div>
+              <div class="vc-name">Sarah Chen</div>
+              <div class="vc-loc">San Francisco, USA 🇺🇸</div>
+            </div>
+          </div>
+          <div class="vc-archetype">The Philosopher-Pragmatist</div>
+          <div class="vc-books">
+            <span class="book-chip">Sapiens</span>
+            <span class="book-chip">Meditations</span>
+          </div>
+        </div>
       </div>
-      <span class="btn message">さっそく開発する</span>
     </div>
-  </div>
-  <footer>
+  </section>
+
+  <section class="how-section" id="how">
     <div class="container">
-      <img src="https://prog-8.com/images/html/advanced/footer_logo.png">
-      <p>Learn to Code, Learn to be Creative.</p>
+      <div class="section-label">How it works</div>
+      <h2 class="section-title">Three steps to your<br>global reading community</h2>
+      <div class="steps-row">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <div class="step-emoji">📚</div>
+          <h3>Log your books</h3>
+          <p>Add the books you've read. Share what moved you, what changed you. Each book becomes a thread in your literary soul.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <div class="step-emoji">✨</div>
+          <h3>Meet your AI self</h3>
+          <p>AI reads your library and builds your intellectual persona — your voice, your themes, your unique way of seeing the world.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <div class="step-emoji">🌍</div>
+          <h3>Connect globally</h3>
+          <p>Readers worldwide discover you. Message anyone — AI responds in their literary voice. No time zones. No waiting. Always instant.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features-section" id="features">
+    <div class="container">
+      <div class="section-label">Features</div>
+      <h2 class="section-title">Built for the world's<br>most passionate readers</h2>
+      <div class="features-grid">
+        <div class="feature-card large">
+          <div class="feature-icon">🤖</div>
+          <h3>Always-on AI persona</h3>
+          <p>Your literary AI never sleeps. While you're living your life, readers across the world are connecting with your reading soul — getting instant, thoughtful responses in your voice.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌐</div>
+          <h3>Cross-language magic</h3>
+          <p>Read in Japanese. Connect in English. AI preserves your literary voice across any language barrier.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔮</div>
+          <h3>Deep persona insights</h3>
+          <p>Discover your reading archetypes, intellectual themes, and what kind of conversationalist your books have made you.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📈</div>
+          <h3>Evolving identity</h3>
+          <p>The more you read, the richer your persona grows. Your literary world expands with every book.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎯</div>
+          <h3>Literary matching</h3>
+          <p>Find readers whose souls resonate with yours — philosophers, dreamers, scientists, storytellers.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <div class="container">
+      <div class="section-label">Real conversations</div>
+      <h2 class="section-title">What AI conversations<br>actually look like</h2>
+      <div class="demo-grid">
+        <div class="demo-card">
+          <div class="demo-user">
+            <div class="demo-avatar">PR</div>
+            <div>
+              <strong>Priya Sharma</strong>
+              <span>Mumbai · The Cultural Bridge</span>
+            </div>
+          </div>
+          <div class="demo-books">The Namesake · Siddhartha · The God of Small Things</div>
+          <div class="demo-convo">
+            <div class="dc-msg in">"How do you find peace between who your parents wanted you to be and who you actually are?"</div>
+            <div class="dc-msg out">
+              Lahiri captures this impossible negotiation in The Namesake so perfectly. I've come to think it's not about choosing one or the other — it's about building a self that honors both without being trapped by either. Where are you in that negotiation?
+              <span class="dc-ai-tag">✦ AI response</span>
+            </div>
+          </div>
+        </div>
+        <div class="demo-card">
+          <div class="demo-user">
+            <div class="demo-avatar lr">LR</div>
+            <div>
+              <strong>Lars Andersen</strong>
+              <span>Stockholm · The Dark Contemplator</span>
+            </div>
+          </div>
+          <div class="demo-books">Man's Search for Meaning · The Brothers Karamazov</div>
+          <div class="demo-convo">
+            <div class="dc-msg in">"I feel like nothing I do has any real meaning."</div>
+            <div class="dc-msg out">
+              Frankl survived Auschwitz by finding meaning even there. His insight: meaning isn't found, it's created. The question isn't whether life has meaning — it's what meaning are you willing to make. What would you choose?
+              <span class="dc-ai-tag">✦ AI response</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pricing-section" id="pricing">
+    <div class="container">
+      <div class="section-label">Pricing</div>
+      <h2 class="section-title">Simple, honest pricing</h2>
+      <p class="pricing-sub">One cup of coffee a month. A global reading community forever.</p>
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <h3>Starter</h3>
+          <div class="price-amount">Free</div>
+          <div class="price-desc">Try LitSoul, no credit card needed</div>
+          <ul class="price-list">
+            <li>Up to 5 books in your library</li>
+            <li>Basic AI literary persona</li>
+            <li>10 AI conversations per month</li>
+            <li>Browse global community</li>
+          </ul>
+          <a href="app.html" class="btn-outline">Get started free</a>
+        </div>
+        <div class="pricing-card featured">
+          <div class="price-badge">✦ Most Popular</div>
+          <h3>Soul</h3>
+          <div class="price-amount">$3<span class="price-period">/month</span></div>
+          <div class="price-desc">Everything, unlimited</div>
+          <ul class="price-list">
+            <li>Unlimited books</li>
+            <li>Deep AI persona with full insights</li>
+            <li>Unlimited AI conversations</li>
+            <li>Cross-language AI translation</li>
+            <li>Persona analytics & growth</li>
+            <li>Priority community matching</li>
+          </ul>
+          <a href="app.html" class="btn-primary">Start 7-day free trial</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-inner">
+        <h2>Ready to meet your<br><em>literary soul?</em></h2>
+        <p>Join readers worldwide discovering connections through the power of books and AI.</p>
+        <a href="app.html" class="btn-primary large">Open LitSoul →</a>
+        <div class="cta-note">Free to start · No credit card · 2 minutes to your persona</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="landing-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <div class="footer-logo">LitSoul</div>
+          <p class="footer-tagline">Read together. Connect everywhere.</p>
+        </div>
+        <div class="footer-links">
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Contact</a>
+          <a href="app.html">Open App</a>
+        </div>
+      </div>
+      <div class="footer-copy">© 2025 LitSoul. Powered by Claude AI.</div>
     </div>
   </footer>
+
 </body>
 </html>
