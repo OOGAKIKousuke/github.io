@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'sha256-T3kOswxz3w8uSYMZkZ4CS0jCOeDq2JewkOQuyjlBzXk='; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://nominatim.openstreetmap.org; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'sha256-EJpxTRqAxuEL2uDjs9zK/OEV5RGQcUBfWf5jVrpamKI='; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://nominatim.openstreetmap.org; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="robots" content="noindex">
 <title>音ひろい</title>
 <meta name="claude:search" content="身のまわりの音を録音・取り込みして集める、日本語の集音アプリ。録った日時が自動で入り、町名を伏せた想像したくなる題名がつき、場所・タグ・メモをつけ、検索や聴き直しができる。販売に向けて、権利の確認・価格・販売状況も音ごとに管理し、一覧をCSVで書き出せる。音ごとに波形から作った丸い「音紋」が並ぶ、ピンクと赤の画面。フィールドレコーディング帳、音源販売の台帳、サウンドコレクション。">
@@ -70,6 +70,7 @@ li.on .play{background:var(--red);color:var(--onred)}
 <main class="band"><div class="in">
 <div class="head"><h2 id="count">あつめた音</h2><button id="again" hidden>しばらく聴いていない音を聴く</button></div>
 <button id="send" hidden></button>
+<button id="walk" hidden style="margin-top:12px">さんぽを作る（音をつなぐ）</button>
 <div id="tools" hidden>
 <input id="q" type="search" placeholder="名前・場所・メモでさがす" aria-label="音をさがす">
 <div class="chips" id="sfilter" role="group" aria-label="販売の段階でしぼる" style="margin-bottom:8px"></div>
@@ -124,6 +125,19 @@ dialog .ck input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(
 <p id="src"></p>
 <div class="act"><button id="save">保存</button><button type="button" id="dl">書き出す</button><button type="button" id="share" hidden>共有</button><button type="button" id="del">削除</button><button type="button" id="close">閉じる</button></div>
 </form></dialog>
+<style>
+#wd ol,#wd ul{list-style:none;margin:0;padding:0}#wd li{display:flex;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+#wd li div{flex:1}#wd li b{display:block;line-height:1.35;overflow-wrap:anywhere}#wd li span{font-size:14px;color:var(--soft)}#wd li button{flex:none;min-width:44px;padding:8px 10px}
+#wmake{background:var(--red);color:var(--onred);flex:1 0 100%}#wlen{font-weight:700;margin:12px 0 0}
+#wd h3{font-size:17px;margin:20px 0 4px}#wmin button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<dialog id="wd" aria-labelledby="wt"><h2 id="wt">さんぽを作る</h2>
+<label for="wname">作品の題名</label><input id="wname" maxlength="80" autocomplete="off">
+<p class="lab">長さ</p><div class="chips" id="wmin" role="group" aria-label="長さ"></div>
+<p id="wlen" role="status"></p>
+<h3>歩く順番</h3><ol id="won"></ol><button type="button" id="wsort" style="margin-top:8px">時刻の順に並べる</button>
+<h3>足せる音</h3><ul id="woff"></ul>
+<div class="act"><button type="button" id="wmake">つないで作る</button><button type="button" id="wclose">閉じる</button></div></dialog>
 <audio id="au" preload="auto"></audio>
 
 <script>
@@ -344,10 +358,11 @@ async function setGeo(id,p,near){const geo=await p;if(!geo){titleAll();if(geoDen
  await edit(id,{geo:near?{...geo,near:true}:geo});if(!navigator.onLine)titleAll();if(eid===id&&dlg.open)autoLine(all().find(x=>x.id===id));namePlaces()}
 
 /* ---- 一覧 ---- */
+let walking=null;
 const PUBLIC=['voice','music','site'];
 const canPost=o=>!!o.post&&PUBLIC.every(k=>o.checks?.includes(k));
 const pubOf=o=>{const i=o.zone?.r>=0?o.zone.r:o.place?PREF.findIndex(p=>o.place.startsWith(p)):-1;return i<0?'':PREN[i]+', Japan / '+PREF[i]};
-const vstate=o=>!canPost(o)?'':vjob?.id===o.id?`動画を作っています ${vjob.p}%`:o.verr||(o.vid?.key===[o.name,o.en].join('|')?(o.sent?'動画を送りました':'動画ができました'):'動画の順番待ち');
+const vstate=o=>!canPost(o)?'':vjob?.id===o.id?`動画を作っています ${vjob.p}%`:o.verr||(vfresh(o)?(o.sent?'動画を送りました':'動画ができました'):'動画の順番待ち');
 const fmtAt=t=>new Date(+t).toLocaleString('ja-JP',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'});
 let cur=null,playing=false,kind='',stg=-1,lastList='';
 function draw(){
@@ -356,9 +371,9 @@ function draw(){
  $('tools').hidden=!A.length;$('again').hidden=A.length<2;
  $('count').textContent=A.length?`あつめた音 ${A.length}`:'あつめた音';
  $('filter').innerHTML=used.length?['',...used].map(k=>`<button data-k="${esc(k)}" aria-pressed="${k===kind}">${k?esc(k):'すべてのタグ'}</button>`).join(''):'';
- const S=A.some(selling);if(!S)stg=-1;$('sfilter').hidden=!S;$('sfilter').innerHTML=[-1,0,1,2].map(i=>`<button data-s="${i}" aria-pressed="${i===stg}">${i<0?'全部':STAGES[i]} ${i<0?A.length:A.filter(o=>stage(o)===i).length}</button>`).join('');$('csv').hidden=!S;const V=A.filter(o=>o.vid&&!o.sent&&canPost(o));$('send').hidden=!V.length;$('send').textContent=`できた動画を送る（${V.length}件）`;const nb=SOLO?A.filter(o=>!o.saved).length:0;$('backup').hidden=!nb;$('backup').textContent=`控えのない音を書き出す（${nb}件）`;
+ const S=A.some(selling);if(!S)stg=-1;$('sfilter').hidden=!S;$('sfilter').innerHTML=[-1,0,1,2].map(i=>`<button data-s="${i}" aria-pressed="${i===stg}">${i<0?'全部':STAGES[i]} ${i<0?A.length:A.filter(o=>stage(o)===i).length}</button>`).join('');$('csv').hidden=!S;const V=A.filter(o=>vfresh(o)&&!o.sent&&canPost(o));$('send').hidden=!V.length;$('walk').hidden=!SOLO||A.filter(o=>!o.walk).length<2;$('walk').disabled=walking!=null;$('walk').textContent=walking!=null?`さんぽを作っています ${walking}%`:'さんぽを作る（音をつなぐ）';$('send').textContent=`できた動画を送る（${V.length}件）`;const nb=SOLO?A.filter(o=>!o.saved).length:0;$('backup').hidden=!nb;$('backup').textContent=`控えのない音を書き出す（${nb}件）`;
  const L=A.filter(o=>(stg<0||stage(o)===stg)&&(!kind||tagsOf(o).includes(kind))&&(!q||[o.name,o.en,o.place,o.note,...tagsOf(o)].join(' ').toLowerCase().includes(q)));
- const h=L.map(o=>`<li data-id="${esc(o.id)}" class="${o.id===cur?'on':''}"><button class="play" aria-label="${esc(o.name)}を${o.id===cur&&playing?'止める':'聴く'}">${print(o.peaks,o.id===cur&&playing)}</button><div><div class="name">${esc(o.name)}</div><div class="meta">${[fmtAt(o.at),mmss(o.dur)].map(esc).join('・')}</div><div class="meta">${esc(o.place||(o.geo?geoText(o.geo):'場所なし'))}</div>${tagsOf(o).length||o.note?`<div class="meta">${esc([tagsOf(o).map(t=>'#'+t).join(' '),o.note].filter(Boolean).join('　').slice(0,60))}</div>`:''}${vstate(o)?`<div class="vs">${esc(vstate(o))}</div>`:''}${selling(o)?`<div class="sale ${stage(o)?'ok':''}">${esc(saleText(o))}</div>`:''}</div><button class="more" aria-label="${esc(o.name)}を編集">編集</button>${o.id===cur?'<input class="seek" type="range" min="0" max="1000" value="0" aria-label="再生位置">':''}</li>`).join('');
+ const h=L.map(o=>`<li data-id="${esc(o.id)}" class="${o.id===cur?'on':''}"><button class="play" aria-label="${esc(o.name)}を${o.id===cur&&playing?'止める':'聴く'}">${print(o.peaks,o.id===cur&&playing)}</button><div><div class="name">${esc(o.name)}</div><div class="meta">${[fmtAt(o.at),mmss(o.dur)].map(esc).join('・')}</div><div class="meta">${esc(o.walk?`${o.walk}つの音のさんぽ`:o.place||(o.geo?geoText(o.geo):'場所なし'))}</div>${tagsOf(o).length||o.note?`<div class="meta">${esc([tagsOf(o).map(t=>'#'+t).join(' '),o.note].filter(Boolean).join('　').slice(0,60))}</div>`:''}${vstate(o)?`<div class="vs">${esc(vstate(o))}</div>`:''}${selling(o)?`<div class="sale ${stage(o)?'ok':''}">${esc(saleText(o))}</div>`:''}</div><button class="more" aria-label="${esc(o.name)}を編集">編集</button>${o.id===cur?'<input class="seek" type="range" min="0" max="1000" value="0" aria-label="再生位置">':''}</li>`).join('');
  if(h!==lastList){$('list').innerHTML=lastList=h;tick()}
  $('empty').hidden=!!L.length;
  $('empty').textContent=A.length?'あてはまる音がありません。':ready?'まだ音がありません。上の赤いボタンで録るか、スマホのレコーダーで録った音を取り込むと、ここに並びます。':'読み込んでいます…';
@@ -500,7 +515,7 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',idle);
 /* ---- 編集 ---- */
 let eid=null,ek=[];const dlg=$('dlg');
 const kinds=()=>$('kinds').innerHTML=[...new Set([...ek,...all().flatMap(tagsOf),...KINDS])].slice(0,24).map(k=>`<button type="button" data-k="${esc(k)}" aria-pressed="${ek.includes(k)}">${esc(k)}</button>`).join('');
-const autoLine=o=>{if(!o)return;const g=o.geo;$('auto').innerHTML=esc(fmtAt(o.at))+'<br>'+(g?`${esc(o.place||geoText(g))} <a href="https://www.google.com/maps?q=${+g.lat},${+g.lon}" target="_blank" rel="noopener">地図</a>${g.acc?`（誤差 約${+g.acc}m）`:''}${g.near?'　※取り込んだ場所':''}`:esc(o.place||(SOLO&&o.atSrc==='rec'?'場所を調べています…':'場所の記録なし')))};
+const autoLine=o=>{if(!o)return;const g=o.geo;$('auto').innerHTML=esc(fmtAt(o.at))+'<br>'+(g?`${esc(o.place||geoText(g))} <a href="https://www.google.com/maps?q=${+g.lat},${+g.lon}" target="_blank" rel="noopener">地図</a>${g.acc?`（誤差 約${+g.acc}m）`:''}${g.near?'　※取り込んだ場所':''}`:esc(o.walk?`${o.walk}つの音のさんぽ`:o.place||(SOLO&&o.atSrc==='rec'?'場所を調べています…':'場所の記録なし')))};
 const dtl=t=>{const d=new Date(+t);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
 const addTag=()=>{const t=$('ftag').value.trim().replace(/^[#＃]/,'');if(t&&!ek.includes(t))ek.push(t);$('ftag').value='';kinds()};
 function open(id,fresh,v){
@@ -510,8 +525,9 @@ function open(id,fresh,v){
  $('fname').value=s.name;$('fen').value=s.en||'';tn=0;$('fplace').value=s.place||'';$('fnote').value=s.note||'';
  $('fprice').value=s.price||'';$('furl').value=s.url||'';$('fsold').checked=!!s.sold;
  $('post').hidden=!SOLO;$('fpost').checked=!!s.post;$('fpub').value=s.pub??pubOf(o);showVid(o);
+ $('retitle').hidden=!!o.walk;if(o.walk)$('sell').open=true;
  $('checks').innerHTML=CHECKS.map(([k,t])=>`<label class="ck"><input type="checkbox" value="${k}" id="ck-${k}" ${s.checks?.includes(k)?'checked':''}><span>${t}</span></label>`).join('');
- $('src').textContent=(o.src?'原本: '+o.src:'このアプリで録音')+(o.fmt?'（'+o.fmt+'）':'')+(o.clip?'。ここには先頭30秒の試聴版だけが入っています。原本は消さないでください。':'');
+ $('src').textContent=(o.walk?`${o.walk}つの音をつないだ作品`:o.src?'原本: '+o.src:'このアプリで録音')+(o.fmt?'（'+o.fmt+'）':'')+(o.clip?'。ここには先頭30秒の試聴版だけが入っています。原本は消さないでください。':'');
  $('dl').hidden=!SOLO&&(!!o.clip||/wav|ogg|flac/.test(o.type));$('share').hidden=!(SOLO&&navigator.canShare);sold();
  $('places').innerHTML=[...new Set(all().map(o=>o.place).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join('');
  $('del').textContent='削除';$('del').className='';if(!dlg.open)dlg.showModal();
@@ -555,7 +571,8 @@ $('backup').onclick=async()=>{const D=await saver(),L=all().filter(o=>!o.saved);
 
 /* ---- Instagram用の動画（縦1080×1920・最長15秒）。すべて端末の中で作る ---- */
 const VW=1080,VH=1920,FPS=30,VMAX=15,SR=48000;let vjob=null,vurl=null,making=false;
-const vkey=o=>[o.name,o.en].join('|');
+const vkey=o=>['2',o.name,o.en].join('|');
+const vfresh=o=>!!o.vid&&(o.vid.key===vkey(o)||!!o.sent&&o.vid.key===[o.name,o.en].join('|'));
 /* いいところを15秒選ぶ: 音量と変化が大きい区間。端はボタンの音が入るので避ける */
 function pickSpan(E,step,dur){
  const pad=dur>4?1:0,n=E.length,w=Math.min(Math.round(VMAX/step),Math.max(1,n-2*pad));let best=-1e9,at=pad;
@@ -605,7 +622,8 @@ function frame(g,t,D){
   g.strokeStyle=q>0?'#ff9db0':'#5b2c42';g.beginPath();g.moveTo(X+Math.cos(a)*R,Y+Math.sin(a)*R);g.lineTo(X+Math.cos(a)*(R+l),Y+Math.sin(a)*(R+l));g.stroke()}
  g.fillStyle='#ff2e52';g.beginPath();g.arc(X,Y,118+lv*52,0,7);g.fill();
  const q1=1-ease(end-.6,end),q2=ease(end,end+.6);
- text(g,'Where are you?',330,92,700,'#ffe9ee',q1);text(g,'ここは、どこ？',440,54,700,'#ff9db0',q1,true);
+ text(g,'みみさんぽ',218,40,700,'#ff9db0',1,true);
+ text(g,'Where are we?',330,92,700,'#ffe9ee',q1);text(g,'ここ、どこだと思う？',440,54,700,'#ff9db0',q1,true);
  const y=text(g,D.en||D.ja,330,68,700,'#ffe9ee',q2);if(D.en)text(g,D.ja,y+14,48,700,'#ff9db0',q2,true);
  text(g,'What did you see? Tell me.',1440,50,700,'#ffe9ee',q2);text(g,'見えたものを、教えて。',1512,42,700,'#ff9db0',q2,true);
 }
@@ -636,7 +654,7 @@ async function video(o,b,tick){
 const VERR={long:'圧縮された長い音は動画にできません。WAVで録ってください',short:'3秒以上の音が必要です',codec:'この端末のブラウザは動画作成に対応していません'};
 async function makeVideos(){
  if(!SOLO||making||recorder)return;making=true;
- try{for(let o;!recorder&&(o=all().find(o=>canPost(o)&&!o.verr&&o.vid?.key!==vkey(o)));){
+ try{for(let o;!recorder&&(o=all().find(o=>canPost(o)&&!o.verr&&!vfresh(o)));){
   vjob={id:o.id,p:0};draw();const key=vkey(o);
   try{const r=await video(o,await blobOf(o.id),p=>{const n=Math.round(p*20)*5;if(n!==vjob.p){vjob.p=n;draw()}});
    if(!all().some(x=>x.id===o.id))continue;
@@ -650,7 +668,7 @@ async function showVid(o){
  $('vnote').textContent=`録音の${mmss(o.vid.from)}から${Math.round(o.vid.len)}秒を使いました。最後まで聴いて、人の声や場所のわかる音がないか確かめてください。`+(o.vid.ig?'':'　※この端末で作れる形式では、Instagramに投稿できないことがあります。');
  try{const b=await tx('readonly',(s,b)=>b.get(o.id+':v'));if(!b||eid!==o.id||!dlg.open)return;if(vurl)URL.revokeObjectURL(vurl);$('vid').src=vurl=URL.createObjectURL(b)}catch{}
 }
-const caption=o=>`Where are you? What do you see?\nClose your eyes, listen, and tell me in the comments.\n\n「${o.name}」\n目をとじて聴いて、見えたものを教えてください。答えはあした。\n\n${o.en?o.en+'\n\n':''}#soundscape #fieldrecording #imagination #音のある風景 #環境音`;
+const caption=o=>`Where are we? What do you see?\nClose your eyes, take a little walk, and tell me in the comments.\n\n「${o.name}」\nここ、どこだと思う？ 目をとじて、15秒だけおさんぽ。見えたものを教えてください。答えはあした。\n\n${o.en?o.en+'\n\n':''}#みみさんぽ #mimisanpo #soundscape #fieldrecording #imagination #音のある風景 #環境音`;
 /* 動画と、自動投稿が読む説明ファイルを組にして送る。正確な場所は入れない */
 const vfiles=async o=>{const n='oto_'+dtl(o.at).slice(0,10)+'_'+o.id,b=await tx('readonly',(s,b)=>b.get(o.id+':v'));if(!b)throw new Error('none');
  return[new File([b],n+'.mp4',{type:'video/mp4'}),new File([['id: '+o.id,'title_ja: '+o.name,'title_en: '+(o.en||''),'answer: '+((o.pub??pubOf(o))||''),'caption:',caption(o)].join('\n')],n+'.txt',{type:'text/plain'})]};
@@ -662,9 +680,89 @@ async function sendVids(L){
   for(const id of ids)await edit(id,{sent:Date.now()});toast(`${ids.length}件を送りました`+(L.length>ids.length?'。残りはもう一度押してください':''));
  }catch(e){if(e?.name!=='AbortError')toast(e?.name==='NotAllowedError'?'もう一度押すと送れます':'送れませんでした')}
 }
-$('send').onclick=()=>sendVids(all().filter(o=>o.vid&&!o.sent&&canPost(o)));
-$('vshare').onclick=()=>{const o=all().find(o=>o.id===eid);if(!canPost(o)||o.vid.key!==vkey(o))return toast('先に「保存」を押して、動画ができるのを待ってください');sendVids([o])};
+$('send').onclick=()=>sendVids(all().filter(o=>vfresh(o)&&!o.sent&&canPost(o)));
+$('vshare').onclick=()=>{const o=all().find(o=>o.id===eid);if(!canPost(o)||!vfresh(o))return toast('先に「保存」を押して、動画ができるのを待ってください');sendVids([o])};
 $('vcopy').onclick=async()=>{try{await navigator.clipboard.writeText(caption(all().find(o=>o.id===eid)));toast('投稿文をコピーしました')}catch{toast('コピーできませんでした')}};
+
+/* ---- さんぽ: 選んだ音を順につなぎ、48kHz/16bitステレオのWAVにする ---- */
+const XF=8,EDGE=2;let wsel=[],wmin=30,wauto='';
+const wsrc=()=>all().filter(o=>!o.walk&&o.dur>=20);
+/* 各音の使う長さ。短い音は全部使い、足りない分は長い音で補う。くり返しはしない */
+function wplan(L,min){
+ const cap=L.map(o=>Math.max(0,o.dur-2*EDGE)),want=min?min*60+XF*(L.length-1):Infinity;let use=cap.slice();
+ if(cap.reduce((a,b)=>a+b,0)>want){let left=want,idx=cap.map((c,i)=>i).sort((a,b)=>cap[a]-cap[b]);idx.forEach((i,k)=>{use[i]=Math.min(cap[i],left/(idx.length-k));left-=use[i]})}
+ let t=0;const seg=L.map((o,i)=>{const len=use[i],x={o,len,from:EDGE+(cap[i]-len)/2,at:t};x.xf=i+1<L.length?Math.min(XF,len/3,use[i+1]/3):0;t+=len-x.xf;return x});
+ return{seg,total:t};
+}
+const hourKey=o=>{const d=new Date(+o.at);return(d.getHours()*60+d.getMinutes()+20*60)%1440};
+const timeName=o=>TIMES.find(x=>new Date(+o.at).getHours()<x[0])[1];
+function wtitle(L){if(!L.length)return'';const R=[...new Set(L.map(o=>pubOf(o).split(' / ')[1]).filter(Boolean))],a=timeName(L[0]),b=timeName(L[L.length-1]);return`みみさんぽ「${R.length===1?R[0]+'、':''}${a===b?a:a+'から'+b+'まで'}」`}
+function wdraw(){
+ const A=wsrc(),L=wsel.map(id=>A.find(o=>o.id===id)).filter(Boolean);wsel=L.map(o=>o.id);
+ const row=(o,b)=>`<li data-id="${esc(o.id)}"><div><b>${esc(o.name)}</b><span>${esc(mmss(o.dur)+'・'+fmtAt(o.at))}</span></div>${b}</li>`,n=t=>esc(t);
+ $('won').innerHTML=L.map((o,i)=>row(o,`<button type="button" data-a="up" aria-label="${n(o.name)}を前へ" ${i?'':'disabled'}>↑</button><button type="button" data-a="dn" aria-label="${n(o.name)}を後ろへ" ${i<L.length-1?'':'disabled'}>↓</button><button type="button" data-a="rm" aria-label="${n(o.name)}を外す">外す</button>`)).join('')||'<li><div><span>下の音を「足す」で選んでください。</span></div></li>';
+ $('woff').innerHTML=A.filter(o=>!wsel.includes(o.id)).map(o=>row(o,`<button type="button" data-a="add" aria-label="${n(o.name)}を足す">足す</button>`)).join('')||'<li><div><span>20秒以上の音がここに並びます。</span></div></li>';
+ $('wmin').innerHTML=[[10,'10分'],[30,'30分'],[60,'60分'],[0,'ぜんぶ']].map(([v,t])=>`<button type="button" data-m="${v}" aria-pressed="${v===wmin}">${t}</button>`).join('');
+ const t=wtitle(L);if($('wname').value===wauto)$('wname').value=t;wauto=t;
+ const p=L.length?wplan(L,wmin):null,lack=p&&wmin?wmin*60-p.total:0,mis=L.filter(o=>!PUBLIC.every(k=>o.checks?.includes(k))).length;
+ const over=p&&p.total>3660;
+ $('wlen').textContent=!p?'':`できあがり 約${mmss(p.total)}`+(lack>30?`。${wmin}分には、あと約${Math.ceil(lack/60)}分の音が必要です`:'')+(over?'。60分までにしてください':'')+(mis?`。権利の確認が済んでいない音が${mis}つあります`:'');
+ $('wmake').disabled=L.length<2||over;$('wsort').hidden=L.length<2;
+}
+$('walk').onclick=()=>{wdraw();$('wd').showModal()};$('wclose').onclick=()=>$('wd').close();
+$('wmin').onclick=e=>{const m=e.target.dataset.m;if(m){wmin=+m;wdraw()}};
+$('wsort').onclick=()=>{const A=all();wsel.sort((a,b)=>hourKey(A.find(o=>o.id===a))-hourKey(A.find(o=>o.id===b)));wdraw()};
+$('won').onclick=$('woff').onclick=e=>{const a=e.target.dataset.a,id=e.target.closest('li')?.dataset.id;if(!a)return;const i=wsel.indexOf(id);
+ if(a==='add')wsel.push(id);else if(a==='rm')wsel.splice(i,1);else{const j=i+(a==='up'?-1:1);[wsel[i],wsel[j]]=[wsel[j],wsel[i]]}wdraw()};
+/* 位置を指定して48kHzの左右の波形を返す読み取り器 */
+async function reader(b){
+ const w=await wavInfo(b);
+ if(!w){if(b.size>12e6)throw new Error('long');const a=await octx().decodeAudioData(await b.arrayBuffer()),C=[0,1].map(i=>a.getChannelData(Math.min(i,a.numberOfChannels-1)));return async(p,n)=>C.map(c=>{const o=new Float32Array(n);o.set(c.subarray(p,Math.min(p+n,c.length)));return o})}
+ const h=new DataView(w.head),tag=h.getUint16(8,true),fl=w.bit===32&&(tag===3||w.head.byteLength>=34&&tag===0xfffe&&h.getUint16(32,true)===3),by=w.bit/8,tot=Math.floor(w.len/w.align);
+ const raw=async(p,n)=>{const o=[new Float32Array(n),new Float32Array(n)],a=Math.max(0,p),z=Math.min(tot,p+n);if(z<=a)return o;
+  const v=new DataView(await b.slice(w.data+a*w.align,w.data+z*w.align).arrayBuffer());
+  for(let c=0;c<2;c++){const k=Math.min(c,w.ch-1)*by,d=o[c];for(let i=0,q=k;i<z-a;i++,q+=w.align)d[a-p+i]=fl?v.getFloat32(q,true):w.bit===8?(v.getUint8(q)-128)/128:w.bit===16?v.getInt16(q,true)/32768:w.bit===24?(v.getUint8(q)|v.getInt16(q+1,true)<<8)/8388608:v.getInt32(q,true)/2147483648}
+  return o};
+ if(w.rate===SR)return raw;
+ const st=w.rate/SR,cut=Math.min(1,1/st)*.96,H=Math.ceil(16/cut),Q=512,K=new Float32Array((Q+1)*2*H);
+ for(let q=0;q<=Q;q++){let s=0;for(let j=0;j<2*H;j++){const x=j-H+1-q/Q,y=Math.PI*x*cut,v=(Math.abs(y)<1e-9?1:Math.sin(y)/y)*(Math.abs(x)<H?.5+.5*Math.cos(Math.PI*x/H):0);K[q*2*H+j]=v;s+=v}for(let j=0;j<2*H;j++)K[q*2*H+j]/=s}
+ return async(p,n)=>{const f=Math.floor(p*st)-H,I=await raw(f,Math.ceil(n*st)+2*H+4);return I.map(c=>{const o=new Float32Array(n);for(let i=0;i<n;i++){const x=(p+i)*st,m=Math.floor(x),k=Math.round((x-m)*Q)*2*H,a=m-H+1-f;let s=0;for(let j=0;j<2*H;j++)s+=c[a+j]*K[k+j];o[i]=s}return o})};
+}
+const soft=x=>{const a=Math.abs(x);return a<=.8?x:Math.sign(x)*(.8+.18*Math.tanh((a-.8)/.18))};
+async function makeWalk(L,min,name){
+ const {seg,total}=wplan(L,min),N=Math.floor(total*SR),B=SR*5,out=[],peaks=Array(48).fill(0);
+ for(const s of seg){s.a=Math.round(s.at*SR);s.n=Math.min(Math.round(s.len*SR),N-s.a);s.p=Math.round(s.from*SR);s.f=Math.round(s.xf*SR);
+  s.read=await reader(await blobOf(s.o.id));
+  let e=0,c=0;for(let i=0;i<40;i++){const [l,r]=await s.read(s.p+Math.floor(i/40*Math.max(0,s.n-4800)),4800);for(let j=0;j<4800;j+=2){e+=l[j]*l[j]+r[j]*r[j];c+=2}}
+  s.g=Math.max(.08,Math.min(4,.05/Math.sqrt(e/c+1e-12)))}
+ seg.forEach((s,i)=>{s.in=i?seg[i-1].f:SR*3;s.out=i<seg.length-1?s.f:Math.min(SR*XF,s.n/3)});
+ for(let p=0;p<N;p+=B){
+  if(recorder)throw new Error('busy');
+  const n=Math.min(B,N-p),M=[new Float32Array(n),new Float32Array(n)];
+  for(const s of seg){const a=Math.max(p,s.a),z=Math.min(p+n,s.a+s.n);if(z<=a)continue;const I=await s.read(s.p+a-s.a,z-a);
+   for(let i=0;i<z-a;i++){const k=a-s.a+i,q=s.n-k;let g=s.g;if(k<s.in)g*=Math.sin(k/s.in*Math.PI/2);if(q<s.out)g*=Math.sin(q/s.out*Math.PI/2);M[0][a-p+i]+=I[0][i]*g;M[1][a-p+i]+=I[1][i]*g}}
+  const o=new Int16Array(n*2);let e=0;
+  for(let c=0;c<2;c++)for(let i=0;i<n;i++){const x=soft(M[c][i]);e+=x*x;o[i*2+c]=Math.round(x*32767+Math.random()-Math.random())}
+  const k=Math.floor(p/N*48);peaks[k]=Math.max(peaks[k],Math.sqrt(e/n/2));out.push(new Blob([o]));
+  const w=Math.floor((p+n)/N*100);if(w!==walking){walking=w;draw()}await wait(0);
+ }
+ for(let i=1;i<48;i++)peaks[i]||=peaks[i-1];
+ const h=new DataView(new ArrayBuffer(44)),D=N*4,mx=Math.max(...peaks,1e-4);
+ [[0,0x52494646],[8,0x57415645],[12,0x666d7420],[36,0x64617461]].forEach(([p,x])=>h.setUint32(p,x));
+ [[4,36+D],[16,16],[24,SR],[28,SR*4],[40,D]].forEach(([p,x])=>h.setUint32(p,x,true));[[20,1],[22,2],[32,4],[34,16]].forEach(([p,x])=>h.setUint16(p,x,true));
+ const zs=L.map(o=>pubOf(o)).filter(Boolean),z=new Set(zs).size===1&&zs.length?PREF.indexOf(zs[0].split(' / ')[1]):-1;
+ const o=blank(Date.now(),{name,en:'',auto:false,known:true,walk:L.length,tags:['さんぽ'],type:'audio/wav',fmt:'WAV 48kHz / 16bit ステレオ',dur:N/SR,size:D+44,peaks:peaks.map(v=>+Math.sqrt(v/mx).toFixed(2)),
+  zone:z<0?null:{r:z,k:''},checks:PUBLIC.filter(k=>L.every(x=>x.checks?.includes(k))),note:seg.map(s=>mmss(s.at)+' '+s.o.name).join('\n').slice(0,1000),buf:new Blob([h,...out],{type:'audio/wav'})});
+ if(!await local.put(o)){mem.delete(o.id);throw new Error('space')}
+ return o.id;
+}
+$('wmake').onclick=async()=>{
+ if(walking!=null)return;const A=wsrc(),L=wsel.map(id=>A.find(o=>o.id===id)).filter(Boolean),name=$('wname').value.trim()||wtitle(L);if(L.length<2)return;
+ $('wd').close();walking=0;draw();let lk;navigator.wakeLock?.request('screen').then(l=>walking!=null?lk=l:l.release(),()=>{});
+ try{const id=await makeWalk(L,wmin,name);wsel=[];walking=null;draw();toast(`「${name}」ができました`,6000);if(!dlg.open&&!recorder)open(id)}
+ catch(e){walking=null;draw();toast({busy:'録音を始めたので、さんぽ作りを止めました',space:'空き容量が足りず保存できませんでした',long:'圧縮された長い音が入っています。WAVの音を選んでください'}[e?.message]||'つなげませんでした。もう一度お試しください',7000)}
+ lk?.release().catch(()=>{});
+};
 
 /* ---- 起動 ---- */
 const use=async n=>{try{return await window.claude?.use?.(n)??null}catch{return null}};
