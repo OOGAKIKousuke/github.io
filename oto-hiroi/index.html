@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'sha256-ei5A6WNLf3L5P0D8j6964O/f2v2XrETag25fZkFTg6U='; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://nominatim.openstreetmap.org; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'sha256-T3kOswxz3w8uSYMZkZ4CS0jCOeDq2JewkOQuyjlBzXk='; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://nominatim.openstreetmap.org; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="robots" content="noindex">
 <title>音ひろい</title>
 <meta name="claude:search" content="身のまわりの音を録音・取り込みして集める、日本語の集音アプリ。録った日時が自動で入り、町名を伏せた想像したくなる題名がつき、場所・タグ・メモをつけ、検索や聴き直しができる。販売に向けて、権利の確認・価格・販売状況も音ごとに管理し、一覧をCSVで書き出せる。音ごとに波形から作った丸い「音紋」が並ぶ、ピンクと赤の画面。フィールドレコーディング帳、音源販売の台帳、サウンドコレクション。">
@@ -69,6 +69,7 @@ li.on .play{background:var(--red);color:var(--onred)}
 </style>
 <main class="band"><div class="in">
 <div class="head"><h2 id="count">あつめた音</h2><button id="again" hidden>しばらく聴いていない音を聴く</button></div>
+<button id="send" hidden></button>
 <div id="tools" hidden>
 <input id="q" type="search" placeholder="名前・場所・メモでさがす" aria-label="音をさがす">
 <div class="chips" id="sfilter" role="group" aria-label="販売の段階でしぼる" style="margin-bottom:8px"></div>
@@ -88,7 +89,9 @@ dialog::backdrop{background:#2b0d1dbb}
 dialog h2{font-size:22px;margin-bottom:12px}
 dialog label,dialog .lab{display:block;font-weight:700;font-size:14px;margin:14px 0 4px}
 dialog input,dialog textarea{width:100%;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;min-height:46px}
-#sell{background:var(--tint);border-radius:16px;padding:14px 16px;margin-top:20px}#sell summary{font-weight:700;min-height:32px;cursor:pointer}
+#sell{background:var(--tint);border-radius:16px;padding:14px 16px;margin-top:20px}#vid{width:100%;max-height:56dvh;border-radius:14px;background:#210d18;display:block}#vbox{margin-top:16px}#vnote{font-size:14px;color:var(--soft);margin:6px 0 10px}
+.vs{font-size:14px;font-weight:700}#send{background:var(--ink);color:var(--bg);margin-top:12px}
+#sell summary{font-weight:700;min-height:32px;cursor:pointer}
 #auto{margin:0;background:var(--tint);border-radius:14px;padding:10px 14px;font-weight:700;line-height:1.5}#auto a{color:inherit}
 .add{display:flex;gap:8px;margin-top:8px}.add button{flex:none}#atnote{font-size:14px;color:var(--soft);margin:4px 0 0}
 dialog .ck{display:flex;gap:10px;align-items:center;min-height:44px;margin:0;font-weight:500;font-size:15px;line-height:1.4}
@@ -101,6 +104,8 @@ dialog .ck input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(
 <dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate>
 <h2 id="dt">この音のこと</h2>
 <p id="auto"></p>
+<div id="vbox" hidden><video id="vid" controls playsinline preload="metadata"></video><p id="vnote"></p>
+<div class="chips"><button type="button" id="vshare">動画を送る</button><button type="button" id="vcopy">投稿文をコピー</button></div></div>
 <label for="fname">題名</label><input id="fname" maxlength="80" autocomplete="off">
 <label for="fen">英語の題名</label><input id="fen" maxlength="120" autocomplete="off" lang="en">
 <button type="button" id="retitle" style="margin-top:8px">別の題名にする</button>
@@ -109,8 +114,10 @@ dialog .ck input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(
 <div class="add"><input id="ftag" maxlength="30" placeholder="新しいタグ" autocomplete="off" enterkeyhint="done"><button type="button" id="tagadd">足す</button></div>
 <label for="fnote">メモ</label><textarea id="fnote" rows="3" maxlength="1000"></textarea>
 <label for="fat">録音した日時</label><input id="fat" type="datetime-local"><p id="atnote"></p>
-<details id="sell"><summary>売るための確認</summary>
+<details id="sell"><summary>世に出す（動画・販売）</summary>
 <div id="checks"></div>
+<div id="post"><label class="ck"><input type="checkbox" id="fpost"><span>Instagram用の動画を自動で作る</span></label>
+<label for="fpub">翌日に明かす場所（公開されます）</label><input id="fpub" maxlength="80" autocomplete="off"></div>
 <label for="fprice">価格（円）</label><input id="fprice" type="number" inputmode="numeric" min="0" max="9999999" step="1">
 <label for="furl">販売ページのURL</label><input id="furl" type="url" inputmode="url" maxlength="500" placeholder="https://" autocomplete="off">
 <label class="ck"><input type="checkbox" id="fsold"><span>販売中にする</span></label></details>
@@ -129,7 +136,7 @@ const STAGES=['準備中','出品できる','販売中'];
 const left=o=>[...CHECKS.filter(([k])=>!o.checks?.includes(k)).map(c=>c[0]),...(o.price>0?[]:['price'])].length;
 const stage=o=>left(o)?0:o.sold?2:1;
 const yen=n=>'¥'+(+n).toLocaleString('ja-JP');
-const selling=o=>!!(o.price||o.checks?.length||o.sold);
+const selling=o=>!!(o.price||o.sold||o.checks?.includes('master'));
 const saleText=o=>left(o)?`準備中・あと${left(o)}項目${o.price>0?'・'+yen(o.price):''}`:`${STAGES[stage(o)]}・${yen(o.price)}`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const mmss=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -149,7 +156,7 @@ const tx=async(mode,f)=>{const d=await idb();if(!d)throw new Error('idb');return
 const parts=id=>IDBKeyRange.bound([id,0],[id,1e9]);
 const local={
  async put(o){const {buf,...m}=o;mem.set(m.id,o);try{await tx('readwrite',(s,b)=>{s.put(m);if(buf)b.put(buf,m.id)});mem.set(m.id,m);return true}catch{return false}},
- async del(id){mem.delete(id);try{await tx('readwrite',(s,b,p)=>{s.delete(id);b.delete(id);p.delete(parts(id))})}catch{}},
+ async del(id){mem.delete(id);try{await tx('readwrite',(s,b,p)=>{s.delete(id);b.delete(id);b.delete(id+':v');p.delete(parts(id))})}catch{}},
  async buf(id){return mem.get(id)?.buf??await tx('readonly',(s,b)=>b.get(id))},
  async load(){try{for(const o of await tx('readonly',s=>s.getAll()))if(o.wav)await rescue(o);else mem.set(o.id,o)}catch{}}
 };
@@ -337,6 +344,10 @@ async function setGeo(id,p,near){const geo=await p;if(!geo){titleAll();if(geoDen
  await edit(id,{geo:near?{...geo,near:true}:geo});if(!navigator.onLine)titleAll();if(eid===id&&dlg.open)autoLine(all().find(x=>x.id===id));namePlaces()}
 
 /* ---- 一覧 ---- */
+const PUBLIC=['voice','music','site'];
+const canPost=o=>!!o.post&&PUBLIC.every(k=>o.checks?.includes(k));
+const pubOf=o=>{const i=o.zone?.r>=0?o.zone.r:o.place?PREF.findIndex(p=>o.place.startsWith(p)):-1;return i<0?'':PREN[i]+', Japan / '+PREF[i]};
+const vstate=o=>!canPost(o)?'':vjob?.id===o.id?`動画を作っています ${vjob.p}%`:o.verr||(o.vid?.key===[o.name,o.en].join('|')?(o.sent?'動画を送りました':'動画ができました'):'動画の順番待ち');
 const fmtAt=t=>new Date(+t).toLocaleString('ja-JP',{year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'});
 let cur=null,playing=false,kind='',stg=-1,lastList='';
 function draw(){
@@ -345,9 +356,9 @@ function draw(){
  $('tools').hidden=!A.length;$('again').hidden=A.length<2;
  $('count').textContent=A.length?`あつめた音 ${A.length}`:'あつめた音';
  $('filter').innerHTML=used.length?['',...used].map(k=>`<button data-k="${esc(k)}" aria-pressed="${k===kind}">${k?esc(k):'すべてのタグ'}</button>`).join(''):'';
- const S=A.some(selling);if(!S)stg=-1;$('sfilter').hidden=!S;$('sfilter').innerHTML=[-1,0,1,2].map(i=>`<button data-s="${i}" aria-pressed="${i===stg}">${i<0?'全部':STAGES[i]} ${i<0?A.length:A.filter(o=>stage(o)===i).length}</button>`).join('');$('csv').hidden=!S;const nb=SOLO?A.filter(o=>!o.saved).length:0;$('backup').hidden=!nb;$('backup').textContent=`控えのない音を書き出す（${nb}件）`;
+ const S=A.some(selling);if(!S)stg=-1;$('sfilter').hidden=!S;$('sfilter').innerHTML=[-1,0,1,2].map(i=>`<button data-s="${i}" aria-pressed="${i===stg}">${i<0?'全部':STAGES[i]} ${i<0?A.length:A.filter(o=>stage(o)===i).length}</button>`).join('');$('csv').hidden=!S;const V=A.filter(o=>o.vid&&!o.sent&&canPost(o));$('send').hidden=!V.length;$('send').textContent=`できた動画を送る（${V.length}件）`;const nb=SOLO?A.filter(o=>!o.saved).length:0;$('backup').hidden=!nb;$('backup').textContent=`控えのない音を書き出す（${nb}件）`;
  const L=A.filter(o=>(stg<0||stage(o)===stg)&&(!kind||tagsOf(o).includes(kind))&&(!q||[o.name,o.en,o.place,o.note,...tagsOf(o)].join(' ').toLowerCase().includes(q)));
- const h=L.map(o=>`<li data-id="${esc(o.id)}" class="${o.id===cur?'on':''}"><button class="play" aria-label="${esc(o.name)}を${o.id===cur&&playing?'止める':'聴く'}">${print(o.peaks,o.id===cur&&playing)}</button><div><div class="name">${esc(o.name)}</div><div class="meta">${[fmtAt(o.at),mmss(o.dur)].map(esc).join('・')}</div><div class="meta">${esc(o.place||(o.geo?geoText(o.geo):'場所なし'))}</div>${tagsOf(o).length||o.note?`<div class="meta">${esc([tagsOf(o).map(t=>'#'+t).join(' '),o.note].filter(Boolean).join('　').slice(0,60))}</div>`:''}${selling(o)?`<div class="sale ${stage(o)?'ok':''}">${esc(saleText(o))}</div>`:''}</div><button class="more" aria-label="${esc(o.name)}を編集">編集</button>${o.id===cur?'<input class="seek" type="range" min="0" max="1000" value="0" aria-label="再生位置">':''}</li>`).join('');
+ const h=L.map(o=>`<li data-id="${esc(o.id)}" class="${o.id===cur?'on':''}"><button class="play" aria-label="${esc(o.name)}を${o.id===cur&&playing?'止める':'聴く'}">${print(o.peaks,o.id===cur&&playing)}</button><div><div class="name">${esc(o.name)}</div><div class="meta">${[fmtAt(o.at),mmss(o.dur)].map(esc).join('・')}</div><div class="meta">${esc(o.place||(o.geo?geoText(o.geo):'場所なし'))}</div>${tagsOf(o).length||o.note?`<div class="meta">${esc([tagsOf(o).map(t=>'#'+t).join(' '),o.note].filter(Boolean).join('　').slice(0,60))}</div>`:''}${vstate(o)?`<div class="vs">${esc(vstate(o))}</div>`:''}${selling(o)?`<div class="sale ${stage(o)?'ok':''}">${esc(saleText(o))}</div>`:''}</div><button class="more" aria-label="${esc(o.name)}を編集">編集</button>${o.id===cur?'<input class="seek" type="range" min="0" max="1000" value="0" aria-label="再生位置">':''}</li>`).join('');
  if(h!==lastList){$('list').innerHTML=lastList=h;tick()}
  $('empty').hidden=!!L.length;
  $('empty').textContent=A.length?'あてはまる音がありません。':ready?'まだ音がありません。上の赤いボタンで録るか、スマホのレコーダーで録った音を取り込むと、ここに並びます。':'読み込んでいます…';
@@ -460,7 +471,7 @@ async function start(){
 }
 function endRec(){
  clearInterval(timer);cancelAnimationFrame(raf);stream.getTracks().forEach(t=>t.stop());ac?.close();lock?.release().catch(()=>{});lock=null;an=null;recorder=null;
- $('rec').textContent='録音';$('pick').disabled=false;$('clock').textContent='いまの音をひろう';
+ $('rec').textContent='録音';$('pick').disabled=false;$('clock').textContent='いまの音をひろう';setTimeout(makeVideos,3000);
 }
 async function finish(blob){
  const dur=(Date.now()-t0)/1000,at=t0;endRec();
@@ -498,6 +509,7 @@ function open(id,fresh,v){
  $('dt').textContent=fresh?'録れました':'この音のこと';
  $('fname').value=s.name;$('fen').value=s.en||'';tn=0;$('fplace').value=s.place||'';$('fnote').value=s.note||'';
  $('fprice').value=s.price||'';$('furl').value=s.url||'';$('fsold').checked=!!s.sold;
+ $('post').hidden=!SOLO;$('fpost').checked=!!s.post;$('fpub').value=s.pub??pubOf(o);showVid(o);
  $('checks').innerHTML=CHECKS.map(([k,t])=>`<label class="ck"><input type="checkbox" value="${k}" id="ck-${k}" ${s.checks?.includes(k)?'checked':''}><span>${t}</span></label>`).join('');
  $('src').textContent=(o.src?'原本: '+o.src:'このアプリで録音')+(o.fmt?'（'+o.fmt+'）':'')+(o.clip?'。ここには先頭30秒の試聴版だけが入っています。原本は消さないでください。':'');
  $('dl').hidden=!SOLO&&(!!o.clip||/wav|ogg|flac/.test(o.type));$('share').hidden=!(SOLO&&navigator.canShare);sold();
@@ -508,8 +520,8 @@ $('kinds').onclick=e=>{const k=e.target.dataset.k;if(k){ek=ek.includes(k)?ek.fil
 $('tagadd').onclick=addTag;$('ftag').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!e.isComposing)addTag()}};
 let tn=0;
 $('retitle').onclick=()=>{const o=all().find(o=>o.id===eid);if(!o)return;const was=$('fname').value;let t,i=0;do t=pickTitle({...o,tags:ek},++tn);while(t[0]===was&&++i<30);$('fname').value=t[0];$('fen').value=t[1]};
-const vals=()=>({name:$('fname').value.trim()||'名前のない音',en:$('fen').value.trim(),...(!PLAIN.test($('fname').value.trim())&&{auto:false}),place:$('fplace').value.trim(),note:$('fnote').value.trim(),tags:ek,...($('fat').value&&$('fat').value!==$('fat').dataset.was&&{at:+new Date($('fat').value),atSrc:'edit'}),checks:[...document.querySelectorAll('#checks input:checked')].map(i=>i.value),price:Math.max(0,Math.round(+$('fprice').value||0)),url:$('furl').value.trim(),sold:$('fsold').checked&&!$('fsold').disabled});
-const sold=()=>{const n=left({checks:[...document.querySelectorAll('#checks input:checked')].map(i=>i.value),price:+$('fprice').value});$('fsold').disabled=!!n;if(n)$('fsold').checked=false;$('fsold').nextElementSibling.textContent=n?`販売中にする（あと${n}項目）`:'販売中にする'};
+const vals=()=>({name:$('fname').value.trim()||'名前のない音',en:$('fen').value.trim(),...(!PLAIN.test($('fname').value.trim())&&{auto:false}),place:$('fplace').value.trim(),note:$('fnote').value.trim(),tags:ek,...($('fat').value&&$('fat').value!==$('fat').dataset.was&&{at:+new Date($('fat').value),atSrc:'edit'}),checks:[...document.querySelectorAll('#checks input:checked')].map(i=>i.value),price:Math.max(0,Math.round(+$('fprice').value||0)),post:$('fpost').checked,pub:$('fpub').value.trim(),url:$('furl').value.trim(),sold:$('fsold').checked&&!$('fsold').disabled});
+const sold=()=>{const n=left({checks:[...document.querySelectorAll('#checks input:checked')].map(i=>i.value),price:+$('fprice').value});const ok=PUBLIC.every(k=>$('ck-'+k).checked);$('fpost').disabled=!ok;if(!ok)$('fpost').checked=false;$('fpost').nextElementSibling.textContent=ok?'Instagram用の動画を自動で作る':'Instagram用の動画を自動で作る（上の3つを確認すると選べます）';$('fsold').disabled=!!n;if(n)$('fsold').checked=false;$('fsold').nextElementSibling.textContent=n?`販売中にする（あと${n}項目）`:'販売中にする'};
 $('sell').oninput=sold;
 $('csv').onclick=async()=>{
  const D=await saver();if(!D)return toast('この画面では書き出せません');
@@ -517,8 +529,8 @@ $('csv').onclick=async()=>{
  const rows=[['題名','英語の題名','段階','価格','長さ','タグ','場所','録音日','原本ファイル','形式','未確認の項目','販売ページ','メモ'],...all().map(o=>[o.name,o.en||'',STAGES[stage(o)],o.price||'',mmss(o.dur),tagsOf(o).join(' '),o.place,new Date(+o.at).toLocaleDateString('ja-JP'),o.src,o.fmt,CHECKS.filter(([k])=>!o.checks?.includes(k)).map(x=>x[1]).join(' / '),o.url,o.note])];
  try{await D.save({filename:'音源販売リスト.csv',data:'\ufeff'+rows.map(r=>r.map(c).join(',')).join('\r\n')});toast('書き出しました')}catch(e){if(e?.code!=='declined')toast('書き出せませんでした。ブラウザで開いてお試しください')}
 };
-$('form').onsubmit=e=>{e.preventDefault();addTag();dlg.close();edit(eid,vals())};
-$('close').onclick=()=>dlg.close();
+$('form').onsubmit=e=>{e.preventDefault();addTag();dlg.close();edit(eid,{...vals(),verr:''}).then(makeVideos)};
+$('close').onclick=()=>dlg.close();dlg.addEventListener('close',()=>{$('vid').pause();$('vid').removeAttribute('src');$('vid').load();if(vurl)URL.revokeObjectURL(vurl);vurl=null});
 $('del').onclick=()=>{if($('del').className){dlg.close();remove(eid)}else{$('del').className='sure';$('del').textContent='本当に削除（元に戻せません）'}};
 const EXT={'audio/mp4':'m4a','audio/x-m4a':'m4a','audio/aac':SOLO?'aac':'m4a','audio/mpeg':'mp3','audio/mp3':'mp3','audio/webm':'webm','video/webm':'webm','audio/wav':'wav','audio/x-wav':'wav','audio/wave':'wav','audio/ogg':'ogg','audio/flac':'flac'};
 const saver=async()=>SOLO?{save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data])),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}}:use('downloads');
@@ -541,6 +553,119 @@ $('backup').onclick=async()=>{const D=await saver(),L=all().filter(o=>!o.saved);
  await D.save({filename:'音ひろい台帳_'+dtl(Date.now()).slice(0,10)+'.json',data:JSON.stringify(all(),null,1)});toast(`${n}件をダウンロードに書き出しました`)}catch{toast('途中で止まりました。もう一度押すと続きから書き出します')}
  $('backup').disabled=false};
 
+/* ---- Instagram用の動画（縦1080×1920・最長15秒）。すべて端末の中で作る ---- */
+const VW=1080,VH=1920,FPS=30,VMAX=15,SR=48000;let vjob=null,vurl=null,making=false;
+const vkey=o=>[o.name,o.en].join('|');
+/* いいところを15秒選ぶ: 音量と変化が大きい区間。端はボタンの音が入るので避ける */
+function pickSpan(E,step,dur){
+ const pad=dur>4?1:0,n=E.length,w=Math.min(Math.round(VMAX/step),Math.max(1,n-2*pad));let best=-1e9,at=pad;
+ for(let i=pad;i+w<=n-pad;i++){let m=0,q=0;for(let j=i;j<i+w;j++){const d=20*Math.log10(E[j]+1e-4);m+=d;q+=d*d}m/=w;const v=m+1.5*Math.sqrt(Math.max(0,q/w-m*m));if(v>best){best=v;at=i}}
+ return[at*step,Math.min(VMAX,w*step,dur-at*step)];
+}
+const octx=(n=1)=>new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,n,SR);
+async function soundOf(b){
+ const w=await wavInfo(b),step=.5;let a,from,len,off=0;
+ if(w){
+  const tag=new DataView(w.head).getUint16(8,true),fl=w.bit===32&&(tag===3||w.head.byteLength>=34&&tag===0xfffe&&new DataView(w.head).getUint16(32,true)===3),by=w.bit/8,E=[],N=Math.max(1,Math.floor(w.dur/step));
+  for(let i=0;i<N;i++){const p=w.data+Math.floor(i*step*w.rate)*w.align,v=new DataView(await b.slice(p,Math.min(p+w.align*2400,w.data+w.len)).arrayBuffer());let s=0,c=0;
+   for(let q=0;q+w.align<=v.byteLength;q+=w.align){const x=fl?v.getFloat32(q,true):w.bit===8?(v.getUint8(q)-128)/128:v.getInt16(q+by-2,true)/32768;s+=x*x;c++}E.push(Math.sqrt(s/(c||1)))}
+  [from,len]=pickSpan(E,step,w.dur);
+  const A=Math.floor(from*w.rate)*w.align,take=Math.min(w.len-A,Math.ceil(len*w.rate)*w.align),h=new DataView(new ArrayBuffer(12)),d=new DataView(new ArrayBuffer(8));
+  h.setUint32(0,0x52494646);h.setUint32(4,4+w.head.byteLength+8+take,true);h.setUint32(8,0x57415645);d.setUint32(0,0x64617461);d.setUint32(4,take,true);
+  a=await octx().decodeAudioData(await new Blob([h,w.head,d,b.slice(w.data+A,w.data+A+take)]).arrayBuffer());
+ }else{
+  if(b.size>25e6)throw new Error('long');
+  a=await octx().decodeAudioData(await b.arrayBuffer());const x=a.getChannelData(0),k=SR*step,E=[];
+  for(let i=0;i+k<=x.length||!i;i+=k){let s=0,c=0;for(let j=i;j<Math.min(i+k,x.length);j+=8){s+=x[j]*x[j];c++}E.push(Math.sqrt(s/(c||1)))}
+  [from,len]=pickSpan(E,step,a.duration);off=Math.floor(from*SR);
+ }
+ const n=Math.min(Math.floor(len*SR),a.length-off);if(n<SR*3)throw new Error('short');
+ const C=[0,1].map(i=>a.getChannelData(Math.min(i,a.numberOfChannels-1)).slice(off,off+n));
+ let pk=1e-4;for(const c of C)for(const v of c)pk=Math.max(pk,Math.abs(v));
+ const g=Math.min(.89/pk,6),fi=SR*.15,fo=SR*.6;
+ for(const c of C)for(let i=0;i<n;i++)c[i]*=g*Math.min(1,i/fi,(n-i)/fo);
+ return{C,n,from,len:n/SR};
+}
+function levels(S,count){const o=[],w=S.n/count;for(let i=0;i<count;i++){let s=0,c=0;for(let j=Math.floor(i*w);j<Math.min(S.n,(i+1)*w);j+=2){s+=S.C[0][j]**2+S.C[1][j]**2;c+=2}o.push(Math.sqrt(s/(c||1)))}const m=Math.max(...o,1e-4);return o.map(v=>Math.sqrt(v/m))}
+function fitText(g,t,max,size,weight,cjk){
+ for(;;size-=4){g.font=`${weight} ${size}px "Noto Sans CJK JP","Hiragino Sans",sans-serif`;
+  const U=cjk?[...t]:t.split(/(?<= )/),lay=m=>{const L=[''];for(const u of U){const l=L.length-1;if(L[l]&&g.measureText((L[l]+u).trimEnd()).width>m&&!/[、。？！」』ー]/.test(u))L.push(u);else L[l]+=u}return L};
+  let L=lay(max);if(!cjk&&L.length>1)for(let m=max-30;m>300;m-=30){const q=lay(m);if(q.length>L.length)break;L=q}
+  if(cjk&&L.length===2&&t.includes('、')){const i=t.indexOf('、')+1;if([t.slice(0,i),t.slice(i)].every(x=>x&&g.measureText(x).width<=max))L.splice(0,2,t.slice(0,i),t.slice(i))}
+  if(L.length<=(cjk?2:3)||size<36)return{L:L.map(x=>x.trim()),size}}
+}
+function text(g,t,y,size,weight,color,a,cjk){if(!t||a<=0)return y;const f=fitText(g,t,880,size,weight,cjk);g.fillStyle=color;g.globalAlpha=Math.min(1,a);f.L.forEach((l,i)=>g.fillText(l,VW/2,y+i*f.size*1.3));g.globalAlpha=1;return y+f.L.length*f.size*1.3}
+/* 音紋が1周ぶん描き上がる絵。上下の端はInstagramの表示に隠れるので空ける */
+function frame(g,t,D){
+ const T=D.len,end=T-Math.min(4.5,T*.35),ease=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))),X=VW/2,Y=930;
+ g.globalAlpha=1;g.fillStyle='#210d18';g.fillRect(0,0,VW,VH);g.textAlign='center';g.textBaseline='middle';g.lineCap='round';
+ const lv=D.env[Math.min(D.env.length-1,Math.floor(t*FPS))],N=D.bars.length,head=t/T*N,R=205;
+ g.lineWidth=11;
+ for(let i=0;i<N;i++){const a=i/N*Math.PI*2-Math.PI/2,q=Math.max(0,Math.min(1,head-i)),near=q>0&&head-i<3?lv*22:0,l=6+q*(18+D.bars[i]*185+near);
+  g.strokeStyle=q>0?'#ff9db0':'#5b2c42';g.beginPath();g.moveTo(X+Math.cos(a)*R,Y+Math.sin(a)*R);g.lineTo(X+Math.cos(a)*(R+l),Y+Math.sin(a)*(R+l));g.stroke()}
+ g.fillStyle='#ff2e52';g.beginPath();g.arc(X,Y,118+lv*52,0,7);g.fill();
+ const q1=1-ease(end-.6,end),q2=ease(end,end+.6);
+ text(g,'Where are you?',330,92,700,'#ffe9ee',q1);text(g,'ここは、どこ？',440,54,700,'#ff9db0',q1,true);
+ const y=text(g,D.en||D.ja,330,68,700,'#ffe9ee',q2);if(D.en)text(g,D.ja,y+14,48,700,'#ff9db0',q2,true);
+ text(g,'What did you see? Tell me.',1440,50,700,'#ffe9ee',q2);text(g,'見えたものを、教えて。',1512,42,700,'#ff9db0',q2,true);
+}
+const pickCodec=async(C,L,mk)=>{for(const x of L)try{if((await C.isConfigSupported(mk(x[0]))).supported)return x}catch{}return null};
+const lib=()=>window.Mp4Muxer?Promise.resolve():new Promise((r,j)=>{const e=document.createElement('script');e.src='mp4-muxer.js';e.onload=r;e.onerror=j;document.head.append(e)});
+async function video(o,b,tick){
+ if(!window.VideoEncoder||!window.AudioEncoder)throw new Error('codec');
+ await lib();const S=await soundOf(b),D={len:S.len,bars:levels(S,96),env:levels(S,Math.ceil(S.len*FPS)),en:o.en,ja:o.name};
+ const vc=c=>({codec:c,width:VW,height:VH,bitrate:5e6,framerate:FPS,latencyMode:'quality'}),ac=c=>({codec:c,sampleRate:SR,numberOfChannels:2,bitrate:128000});
+ const v=await pickCodec(VideoEncoder,[['avc1.640028','avc'],['avc1.4d0028','avc'],['avc1.42e028','avc'],['vp09.00.40.08','vp9']],vc),a=await pickCodec(AudioEncoder,[['mp4a.40.2','aac'],['opus','opus']],ac);
+ if(!v||!a)throw new Error('codec');
+ const M=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:v[1],width:VW,height:VH,frameRate:FPS},audio:{codec:a[1],numberOfChannels:2,sampleRate:SR},fastStart:'in-memory'});
+ let bad;const V=new VideoEncoder({output:(c,m)=>M.addVideoChunk(c,m),error:e=>bad=e}),A=new AudioEncoder({output:(c,m)=>M.addAudioChunk(c,m),error:e=>bad=e});
+ try{
+  V.configure(vc(v[0]));A.configure(ac(a[0]));
+  for(let i=0;i<S.n;i+=4800){const k=Math.min(4800,S.n-i),d=new Float32Array(k*2);d.set(S.C[0].subarray(i,i+k));d.set(S.C[1].subarray(i,i+k),k);const x=new AudioData({format:'f32-planar',sampleRate:SR,numberOfFrames:k,numberOfChannels:2,timestamp:Math.round(i/SR*1e6),data:d});A.encode(x);x.close()}
+  const c=document.createElement('canvas');c.width=VW;c.height=VH;const g=c.getContext('2d',{alpha:false}),N=Math.floor(S.len*FPS);
+  for(let i=0;i<N;i++){
+   if(bad)throw bad;if(recorder)throw new Error('busy');
+   frame(g,i/FPS,D);const f=new VideoFrame(c,{timestamp:Math.round(i/FPS*1e6),duration:Math.round(1e6/FPS)});V.encode(f,{keyFrame:i%60===0});f.close();
+   for(let w=0;V.encodeQueueSize>6;w++){if(bad)throw bad;if(w>2000)throw new Error('stuck');await wait(8)}
+   if(i%10===0){tick(i/N);await wait(0)}
+  }
+  await V.flush();await A.flush();if(bad)throw bad;M.finalize();
+ }finally{for(const e of[V,A])if(e.state!=='closed')e.close()}
+ return{blob:new Blob([M.target.buffer],{type:'video/mp4'}),from:S.from,len:S.len,ig:v[1]==='avc'&&a[1]==='aac'};
+}
+const VERR={long:'圧縮された長い音は動画にできません。WAVで録ってください',short:'3秒以上の音が必要です',codec:'この端末のブラウザは動画作成に対応していません'};
+async function makeVideos(){
+ if(!SOLO||making||recorder)return;making=true;
+ try{for(let o;!recorder&&(o=all().find(o=>canPost(o)&&!o.verr&&o.vid?.key!==vkey(o)));){
+  vjob={id:o.id,p:0};draw();const key=vkey(o);
+  try{const r=await video(o,await blobOf(o.id),p=>{const n=Math.round(p*20)*5;if(n!==vjob.p){vjob.p=n;draw()}});
+   if(!all().some(x=>x.id===o.id))continue;
+   await tx('readwrite',(s,b)=>b.put(r.blob,o.id+':v'));await edit(o.id,{vid:{key,from:r.from,len:r.len,size:r.blob.size,ig:r.ig},sent:false});toast('動画ができました');
+   if(eid===o.id&&dlg.open)showVid(all().find(x=>x.id===o.id));
+  }catch(e){if(e?.message==='busy')break;await edit(o.id,{verr:VERR[e?.message]||'動画を作れませんでした。「編集」で保存し直すと、もう一度作ります'})}
+ }}finally{vjob=null;making=false;draw()}
+}
+async function showVid(o){
+ $('vbox').hidden=!o.vid;if(!o.vid)return;
+ $('vnote').textContent=`録音の${mmss(o.vid.from)}から${Math.round(o.vid.len)}秒を使いました。最後まで聴いて、人の声や場所のわかる音がないか確かめてください。`+(o.vid.ig?'':'　※この端末で作れる形式では、Instagramに投稿できないことがあります。');
+ try{const b=await tx('readonly',(s,b)=>b.get(o.id+':v'));if(!b||eid!==o.id||!dlg.open)return;if(vurl)URL.revokeObjectURL(vurl);$('vid').src=vurl=URL.createObjectURL(b)}catch{}
+}
+const caption=o=>`Where are you? What do you see?\nClose your eyes, listen, and tell me in the comments.\n\n「${o.name}」\n目をとじて聴いて、見えたものを教えてください。答えはあした。\n\n${o.en?o.en+'\n\n':''}#soundscape #fieldrecording #imagination #音のある風景 #環境音`;
+/* 動画と、自動投稿が読む説明ファイルを組にして送る。正確な場所は入れない */
+const vfiles=async o=>{const n='oto_'+dtl(o.at).slice(0,10)+'_'+o.id,b=await tx('readonly',(s,b)=>b.get(o.id+':v'));if(!b)throw new Error('none');
+ return[new File([b],n+'.mp4',{type:'video/mp4'}),new File([['id: '+o.id,'title_ja: '+o.name,'title_en: '+(o.en||''),'answer: '+((o.pub??pubOf(o))||''),'caption:',caption(o)].join('\n')],n+'.txt',{type:'text/plain'})]};
+async function sendVids(L){
+ const F=[],ids=[];let sum=0;
+ try{for(const o of L){if(F.length>=8||sum&&sum+o.vid.size>40e6)break;F.push(...await vfiles(o));ids.push(o.id);sum+=o.vid.size}
+  if(navigator.canShare?.({files:F}))await navigator.share({files:F});
+  else{const D=await saver();for(const f of F){await D.save({filename:f.name,data:f});await wait(600)}}
+  for(const id of ids)await edit(id,{sent:Date.now()});toast(`${ids.length}件を送りました`+(L.length>ids.length?'。残りはもう一度押してください':''));
+ }catch(e){if(e?.name!=='AbortError')toast(e?.name==='NotAllowedError'?'もう一度押すと送れます':'送れませんでした')}
+}
+$('send').onclick=()=>sendVids(all().filter(o=>o.vid&&!o.sent&&canPost(o)));
+$('vshare').onclick=()=>{const o=all().find(o=>o.id===eid);if(!canPost(o)||o.vid.key!==vkey(o))return toast('先に「保存」を押して、動画ができるのを待ってください');sendVids([o])};
+$('vcopy').onclick=async()=>{try{await navigator.clipboard.writeText(caption(all().find(o=>o.id===eid)));toast('投稿文をコピーしました')}catch{toast('コピーできませんでした')}};
+
 /* ---- 起動 ---- */
 const use=async n=>{try{return await window.claude?.use?.(n)??null}catch{return null}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>dlg.open?{id:eid,v:vals()}:{});let back={};hot?.ready?.(d=>{back=d||{}});
@@ -555,7 +680,7 @@ draw();idle();
  const slow=setTimeout(()=>{if(!ready)$('empty').textContent='保存した音にまだつながりません。録音と取り込みは先にできます。'},10000);
  const [db,user]=await Promise.all([use('db'),use('user')]);
  let id=null;try{id=await user?.id?.()}catch{}
- if(!db||!id){clearTimeout(slow);ready=true;draw();namePlaces();titleAll();if(SOLO&&location.search.includes('shared'))inbox();return}
+ if(!db||!id){clearTimeout(slow);ready=true;draw();namePlaces();titleAll();makeVideos();if(SOLO&&location.search.includes('shared'))inbox();return}
  col=db.collection('data/users/'+id);
  col.onSnapshot(s=>{
   cloud=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]).filter(([,o])=>o.n));
