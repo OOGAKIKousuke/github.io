@@ -1,4 +1,4 @@
-const V = 'oto-2', OWN = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'mp4-muxer.js'];
+const V = 'oto-3', OWN = ['./', 'manifest.webmanifest', 'icon2-192.png', 'icon2-512.png', 'mp4-muxer.js'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(OWN))); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('oto-') && k !== V) await caches.delete(k);

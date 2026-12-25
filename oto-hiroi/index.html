@@ -2,12 +2,12 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'sha256-EJpxTRqAxuEL2uDjs9zK/OEV5RGQcUBfWf5jVrpamKI='; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://nominatim.openstreetmap.org; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'sha256-evsr14cbuxvWrNwSalZpISlh0XHQjQ0r7kq4u8LxRP0='; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://nominatim.openstreetmap.org; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="robots" content="noindex">
 <title>音ひろい</title>
 <meta name="claude:search" content="身のまわりの音を録音・取り込みして集める、日本語の集音アプリ。録った日時が自動で入り、町名を伏せた想像したくなる題名がつき、場所・タグ・メモをつけ、検索や聴き直しができる。販売に向けて、権利の確認・価格・販売状況も音ごとに管理し、一覧をCSVで書き出せる。音ごとに波形から作った丸い「音紋」が並ぶ、ピンクと赤の画面。フィールドレコーディング帳、音源販売の台帳、サウンドコレクション。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#ff9db0">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="icon2-192.png"><meta name="theme-color" content="#ff9db0">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#210d18);--ink:light-dark(#2b0d1d,#ffe9ee);--soft:light-dark(#755262,#d3a5b4);--line:light-dark(#f0d5dc,#4a2436);--field:light-dark(#ff9db0,#7d1f3d);--red:light-dark(#d0002b,#ff5470);--onred:light-dark(#fff,#2b0d1d);--tint:light-dark(#ffe6eb,#38172a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -26,7 +26,10 @@ button:disabled{opacity:.5}
 <body>
 <style>
 .top{background:var(--field);padding-block:20px 24px;text-align:center}
-.top h1{font-size:34px;text-align:left}
+.top h1{font-size:34px;text-align:left;display:flex;align-items:flex-end;gap:10px}.top h1 svg{height:72px;margin-bottom:-6px}
+#mon{max-width:340px;margin:10px auto 0;text-align:left;background:color-mix(in srgb,var(--bg) 35%,transparent);border-radius:18px;padding:8px 16px 12px}
+#mon label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700}#fmon{width:26px;height:26px;flex:none;accent-color:var(--red)}
+#fvol{flex:1;accent-color:var(--red);height:32px}#fmic{flex:1;min-height:44px;border:0;border-radius:12px;padding:8px;background:var(--bg)}#mnote{margin:4px 0 0;font-size:14px}
 #stage{position:relative;width:min(300px,76vw);aspect-ratio:1;margin:4px auto 8px}
 #disc{width:100%;height:100%;display:block;color:var(--ink)}
 #rec{position:absolute;inset:0;margin:auto;width:112px;height:112px;border-radius:50%;background:var(--red);color:var(--onred);font-size:18px;padding:0}
@@ -36,9 +39,12 @@ button:disabled{opacity:.5}
 #hint{font-weight:700}#hint{margin:12px auto 0;max-width:32em;font-size:15px;text-align:left}
 </style>
 <header class="top band"><div class="in">
-<h1>音ひろい</h1>
+<h1><svg viewBox="70 80 416 432" aria-hidden="true"><g stroke-linecap="round" stroke-linejoin="round"><path d="M92 512c0-92 48-136 122-136s122 44 122 136z" fill="#ffd23f"/><path d="M176 384c10 26 66 26 76 0l-6-24h-64z" fill="#ffe3cf"/><path d="M296 438c34 6 54-14 62-50" fill="none" stroke="#ffd23f" stroke-width="46"/><path d="M344 420 388 214" fill="none" stroke="#2b0d1d" stroke-width="15"/><circle cx="355" cy="372" r="25" fill="#ffe3cf"/><circle cx="214" cy="266" r="100" fill="#ffe3cf"/><path d="M112 268c-8-76 42-122 104-122 66 0 108 48 100 122-14-34-32-52-56-62-28 26-86 36-120 24-14 8-24 20-28 38z" fill="#2b0d1d"/><path d="M106 262c0-82 48-132 108-132s108 50 108 132" fill="none" stroke="#e3002f" stroke-width="22"/><rect x="80" y="238" width="48" height="84" rx="24" fill="#e3002f"/><rect x="300" y="238" width="48" height="84" rx="24" fill="#e3002f"/><g fill="#2b0d1d"><ellipse cx="184" cy="276" rx="12" ry="17"/><ellipse cx="254" cy="276" rx="12" ry="17"/></g><g fill="#fff"><circle cx="190" cy="268" r="5"/><circle cx="260" cy="268" r="5"/></g><g fill="#ff8fa3"><ellipse cx="156" cy="308" rx="17" ry="10"/><ellipse cx="278" cy="308" rx="17" ry="10"/></g><path d="M203 312q16 18 32 0" fill="none" stroke="#2b0d1d" stroke-width="8"/><g transform="translate(396 160) rotate(12)"><g fill="#fff"><ellipse rx="42" ry="58"/><circle cx="38" cy="0" r="13"/><circle cx="34" cy="23" r="13"/><circle cx="24" cy="42" r="13"/><circle cx="8" cy="53" r="13"/><circle cx="-8" cy="53" r="13"/><circle cx="-24" cy="42" r="13"/><circle cx="-34" cy="23" r="13"/><circle cx="-38" cy="0" r="13"/><circle cx="-34" cy="-23" r="13"/><circle cx="-24" cy="-42" r="13"/><circle cx="-8" cy="-53" r="13"/><circle cx="8" cy="-53" r="13"/><circle cx="24" cy="-42" r="13"/><circle cx="34" cy="-23" r="13"/></g><path d="M-18-26l6 12M10-34l-4 13M22-4l-8 10M-24 10l10 8M2 6l4 13M14 32l-8 8M-10 38l4 8" fill="none" stroke="#c9a7b3" stroke-width="6"/></g><path d="M330 116q-12 26-4 54" fill="none" stroke="#fff" stroke-width="11"/><path d="M464 120q14 28 4 58" fill="none" stroke="#fff" stroke-width="11"/></g></svg>音ひろい</h1>
 <div id="stage"><canvas id="disc" aria-hidden="true"></canvas><button id="rec">録音</button></div>
 <p id="clock" aria-live="off">いまの音をひろう</p>
+<div id="mon"><label><input type="checkbox" id="fmon"><span>イヤホンで聴きながら録る</span></label>
+<div id="mvol" hidden><label for="fvol">音量 <input type="range" id="fvol" min="0" max="2" step="0.05" value="1"></label></div>
+<div id="mmic" hidden><label for="fmic">マイク <select id="fmic"></select></label></div><p id="mnote" role="status" hidden></p></div>
 <button id="pick">レコーダーの音を取り込む</button>
 <input id="file" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.webm" multiple hidden>
 <p id="guide" hidden></p>
@@ -310,30 +316,58 @@ const spotOf=j=>{const t=[j.category,j.type,j.addresstype].join(' ');
  return /river|stream|water|beach|coast|bay|canal|fountain/.test(t)?'water':/place_of_worship|shrine|temple|church/.test(t)?'pray':/park|garden|wood|forest|tree/.test(t)?'tree':/peak|hill|volcano|ridge/.test(t)?'hill':/railway|station|platform|bus_stop|aeroway/.test(t)?'pass':/shop|restaurant|cafe|\bbar\b|marketplace/.test(t)?'shop':/trunk|primary|secondary|motorway/.test(t)?'road':/residential|footway|path|pedestrian|service|living_street|unclassified|tertiary|track/.test(t)?'lane':/house|building|apartments/.test(t)?'home':''};
 const cap=t=>t[0].toUpperCase()+t.slice(1);
 const hash=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822507);return(h^h>>>13)>>>0};
+/* 時刻ごと・季節ごと・場所の種類ごと・音の手ざわりごとの言い回し。[日本語, 英語] */
+const BYTIME=[['だれも見ていない時間割|A timetable nobody sees','町が、いちど息をとめる|The town holds its breath','起きているのは、わたしと何か|Awake: me, and something else'],
+ ['夜が、まだ片づいていない|Night hasn’t been put away yet','いちばん乗りの気配|The feeling of being first','空の色が決まるまえ|Before the sky picks a color'],
+ ['今日がまだ、だれのものでもない|Today still belongs to no one','あくびのあと|After the yawn','ひとくちめの空気|The first sip of air'],
+ ['予定と予定のあいだ|Between one plan and the next','ポケットに午前をしまう|A morning kept in a pocket','まだ昼とは言わせない|Don’t call it noon yet'],
+ ['時計がすこし、のびをする|The clock takes a stretch','ねむい町の、うらがわ|The other side of a sleepy town','なにもしない、のまんなか|In the very middle of doing nothing'],
+ ['影のほうが、背が高い|The shadows are taller now','帰ろうか、まだいようか|Go home, or stay a little','光がななめに読める|Reading by slanted light'],
+ ['ただいまの、ひとつ手前|Just before “I’m home”','どこかの晩ごはんの行方|Where someone’s dinner is going','まちが衣がえをする|The town changes clothes'],
+ ['今日のつづきは、小さな声で|The rest of today, in a small voice','まだ寝ないひとの地図|A map for those not yet asleep','あかりの数だけ、話がある|As many stories as there are lights'],
+ ['おやすみの、そのあと|What comes after goodnight','明日が、もう来ている|Tomorrow is already here','ひみつは、このくらいの音量で|Secrets are kept at this volume']];
+const BYSEASON=['息が白くなる話|A story told in white breath','春の、したがき|A rough draft of spring','ほどけはじめる|Beginning to loosen','上着を持って出るか、まよう|Unsure about bringing a coat','みどりが、せりふを覚える|Green is learning its lines','傘は、まだかばんの中|The umbrella is still in the bag','夏が、鍵をあけた|Summer unlocked the door','日なたに置き忘れたもの|Something left out in the sun','夏の、あとかたづけ|Tidying up after summer','だれかが季節をめくった|Someone turned the season’s page','てぶくろを探す日|A day of looking for gloves','冬が、くつをそろえる|Winter lines up its shoes'];
+const BYSPOT={water:['水は、ぜんぶ聞いている|Water hears everything','こちら岸の話|A story from this side of the water'],tree:['葉っぱの裏の会議|A meeting on the underside of leaves','木は、返事がおそい|Trees are slow to answer'],hill:['山が、すわりなおす|The mountain shifts in its seat','ふもとの郵便受け|A mailbox at the foot of the hill'],pass:['すれちがいの標本|A specimen of passing by','切符のいらない旅|A trip without a ticket'],pray:['願いごとの順番待ち|Wishes, waiting in line','手と手のあいだの空気|The air between two palms'],shop:['いらっしゃい、の手前|Just before “welcome”','買わずに出てきた|I left without buying anything'],road:['大きな道の、ひとりごと|A wide road talking to itself','信号を、ひとつ待つ|Waiting out one light'],lane:['路地が、こちらを見ている|The alley is looking at you','曲がるつもりのなかった角|A corner I never meant to turn'],home:['カーテン一枚ぶんの距離|One curtain away','よその家の時間|Time in another house']};
+const BYTEX={still:['耳をすまさないと消えるもの|Something that vanishes unless you listen','音になる、すこし手前|Just short of becoming a sound','ほとんど黙っている|Almost not speaking'],burst:['忘れたころに、ひとつ|One more, just when you forget','来て、やんで、また来る|It comes, it stops, it comes again','ふいに、こちらを向く|Suddenly it turns toward you'],fine:['砂粒みたいな時間|Time like grains of sand','さわったら、こぼれそう|It might spill if you touch it','こまかく、こまかく、ほどける|Coming apart, finer and finer'],low:['おおきなものの、寝返り|Something huge, turning over','床の下で、なにかが息をする|Something breathing under the floor','地面の考えごと|What the ground is thinking'],flow:['どこまで行っても、途中|Always somewhere in the middle','動いているのは、どっち？|Which of us is moving?','うす布が、ずっとゆれている|A thin cloth that keeps on swaying']};
+const ANY=['さっきまで、だれかいた|Someone was here a moment ago','帰り道を、ひとつまちがえた|One wrong turn on the way home','知らない人の、なつかしい日|A stranger’s nostalgic day','まだ、題のない映画|A film with no title yet','左の耳だけが知っている|Only the left ear knows','忘れものを、取りにきた|Came back for something forgotten','あなたなら、どこに立つ？|Where would you stand?','ここから先は、想像で|From here on, imagine','だれかの夢の、はしっこ|The edge of someone’s dream','ドアは、あいている|The door is open','さがしていたのは、これかも|Maybe this is what I was looking for','地図をたたんでから|After folding the map','となりに、だれが座る？|Who sits down next to you?','ふりむくまでの、あいだ|The moment before you turn around'];
+const REG=[['{r}の、地図にのらない角|A corner of {R} left off the map'],['絵のない絵はがき、{r}から|A postcard from {R}, with no picture'],['{r}を、裏口から|{R}, by the back door'],['{r}が、ひとりごとを言う|{R}, talking to itself'],['{r}で、道をきかれた|Someone asked me the way in {R}']];
+const WEEK=[['日','Sunday'],['月','Monday'],['火','Tuesday'],['水','Wednesday'],['木','Thursday'],['金','Friday'],['土','Saturday']];
 function titles(o){
- const d=new Date(+o.at),t=TIMES.find(x=>d.getHours()<x[0]).slice(1),z=o.zone||{},pi=z.r>=0&&z.r!=null?z.r:o.place?PREF.findIndex(p=>o.place.startsWith(p)):-1;
- const R=pi>=0?[PREF[pi]+'のどこか','somewhere in '+PREN[pi]]:null,K=SPOT[z.k],P=[R,K,K&&pi>=0&&[PREF[pi]+(/^[人手]/.test(K[0])?'の、':'の')+K[0],K[1]+', in '+PREN[pi]]].filter(Boolean);
- if(!P.length)P.push(['知らない場所','somewhere unknown']);
- const S=!o.geo||o.geo.lat>23?SEASON[d.getMonth()]:null,H=tagsOf(o).map(x=>HINT[x]).filter(Boolean),L=[];
- for(const p of P){
-  L.push([`${t[0]}、${p[0]}`,`${cap(p[1])}, ${t[1]}`],[`目をとじると、${p[0]}`,`Close your eyes: ${p[1]}`],[`${p[0]}に、だれがいた？`,`Who was there, ${p[1]}?`]);
-  if(S)L.push([`${S[0]}、${p[0]}`,`${cap(p[1])}, ${S[1]}`]);
-  for(const h of H)L.push([`${p[0]}。${h[0]}`,`${cap(p[1])}: ${h[1]}`]);
- }
- for(const h of H)L.push([`${t[0]}、${h[0]}`,`${cap(t[1])}, ${h[1]}`]);
- L.push([`${t[0]}にだけ開く場所`,`A place that opens only ${t[1]}`],[`扉のむこうは、${t[0]}`,`Behind the door, ${t[1]}`],[`${t[0]}、何かが起きる少し前`,`${cap(t[1])}, just before something happens`]);
+ const d=new Date(+o.at),ti=TIMES.findIndex(x=>d.getHours()<x[0]),t=TIMES[ti].slice(1),z=o.zone||{},pi=z.r>=0&&z.r!=null?z.r:o.place?PREF.findIndex(p=>o.place.startsWith(p)):-1;
+ const K=SPOT[z.k],L=[],put=(f,a)=>{for(const x of a){const[j,e]=x.split('|');L.push([j,e,f])}},w=WEEK[d.getDay()],n=Math.floor(o.dur/60);
+ put('time',BYTIME[ti]);if(!o.geo||o.geo.lat>23)put('season',[BYSEASON[d.getMonth()]]);
+ if(BYSPOT[z.k])put('spot',BYSPOT[z.k]);if(BYTEX[o.tex])put('tex',BYTEX[o.tex]);put('any',ANY);
+ if(pi>=0)put('region',REG.map(x=>x[0].replace('{r}',PREF[pi]).replace('{R}',PREN[pi])));
+ put('week',[`${w[0]}曜日の、しっぽ|The tail end of a ${w[1]}`,`${w[0]}曜日を、半分だけあける|A ${w[1]}, left half open`]);
+ if(n>=2)put('len',[`${n}分だけの、よりみち|A detour of ${n} minutes`,`${n}分間、だれでもない|No one in particular, for ${n} minutes`]);
+ for(const x of tagsOf(o))if(HINT[x])put('tag',[HINT[x][0]+'|'+cap(HINT[x][1])]);
+ const P=K||(pi>=0?[PREF[pi]+'のどこか','somewhere in '+PREN[pi]]:null);
+ if(P)put('plain',[`${t[0]}、${P[0]}|${cap(P[1])}, ${t[1]}`,`${P[0]}に、だれがいた？|Who was there, ${P[1]}?`]);
  return L;
 }
-/* ほかの音と同じ題名を避けて選ぶ */
-const pickTitle=(o,n=0)=>{const L=titles(o),used=new Set(all().filter(x=>x.id!==o.id).map(x=>x.name)),F=L.filter(x=>!used.has(x[0])),U=F.length?F:L;return U[(hash(o.id)+n)%U.length]};
+/* 使った回数の少ない型から選び、同じ題名や同じ言い出しを避ける */
+function pickTitle(o,n=0){
+ const A=all().filter(x=>x.id!==o.id&&!x.walk),names=new Set(A.map(x=>x.name)),heads=new Set(A.map(x=>x.name.slice(0,3))),fam={};
+ for(const x of A)if(x.tf)fam[x.tf]=(fam[x.tf]||0)+1;
+ const W={any:.45,plain:1.6,tex:.7},S=titles(o).map(x=>[x,(fam[x[2]]||0)*(W[x[2]]||1)+(W[x[2]]||1)+hash(o.id+x[0])/4294967296*1.6+(names.has(x[0])?50:0)+(heads.has(x[0].slice(0,3))?3:0)]).sort((a,b)=>a[1]-b[1]);
+ return S[n%S.length][0];
+}
+/* 音の手ざわりを、まんべんなく拾った60か所から見分ける */
+async function texture(o){
+ try{const rd=await reader(await blobOf(o.id)),N=Math.floor(o.dur*SR),E=[];let zc=0,c=0;
+  for(let i=0;i<60;i++){const[l]=await rd(Math.floor(i/60*Math.max(0,N-2400)),2400);let s=0;for(let j=1;j<2400;j++){s+=l[j]*l[j];if(l[j]>=0!==l[j-1]>=0)zc++;c++}E.push(Math.sqrt(s/2399))}
+  E.sort((a,b)=>a-b);const m=E[30],f=zc/c;return m<.0025&&E[56]<.01?'still':E[56]>m*3?'burst':f>.17?'fine':f<.02?'low':'flow'}catch{return''}
+}
 const PLAIN=/^(\d{1,2}月\d{1,2}日 \d{1,2}:\d{2}の音|名前のない音|(新規録音|録音|音声|ボイス|recording|new recording|my recording|audio|voice|rec|memo)?[ _\-.()\d]*)$/i;
-async function titleAll(){
- for(const o of all()){
+let titling=null;
+const titleAll=()=>titling?titling.again=true:(titling={},(async()=>{do{titling.again=false;await titleRun()}while(titling.again)})().catch(()=>{}).finally(()=>titling=null));
+async function titleRun(){
+ for(const x of all()){const o=all().find(y=>y.id===x.id);if(!o)continue;
   const known=!!(o.zone||o.place),raw=o.auto===undefined&&(PLAIN.test(o.name)||o.src&&o.place&&o.name.startsWith(o.place));
-  if(!raw&&!(o.auto&&!o.known&&known))continue;
+  if(o.walk||!raw&&!(o.auto&&(!o.known&&known||o.tv!==2&&!o.sent)))continue;
   if(o.geo&&!known&&SOLO&&navigator.onLine&&!o.named)continue;
-  const [name,en]=pickTitle(o);await edit(o.id,{name,en,auto:true,known});if(fresh===o.id){toast(`「${name}」として保存しました`,5000);fresh=null}
-  if(eid===o.id&&dlg.open&&$('fname').value===o.name){$('fname').value=name;$('fen').value=en}
+  const tex=o.tex??await texture(o),[name,en,tf]=pickTitle({...o,tex});await edit(o.id,{name,en,tf,tex,tv:2,auto:true,known});if(fresh===o.id){toast(`「${name}」として保存しました`,5000);fresh=null}
+  if(eid===o.id&&dlg.open&&$('fname').value===o.name){$('fname').value=$('fname').dataset.was=name;$('fen').value=en}
  }
 }
 
@@ -433,6 +467,37 @@ async function take(F){let ok=[],bad=[],here;
 }
 
 /* ---- 録音 ---- */
+/* ---- イヤホンでの確認とマイク選び。確認用の音は録音には混ざらない ---- */
+const keep={get(k){try{return localStorage.getItem('oto-'+k)}catch{return null}},set(k,v){try{localStorage.setItem('oto-'+k,v)}catch{}}};
+let mg=null,seenDev=[],howl=0,clipAt=0;
+const mnote=t=>{$('mnote').textContent=t;$('mnote').hidden=!t};
+$('fvol').value=keep.get('vol')||1;
+const setMon=()=>{const on=$('fmon').checked;$('mvol').hidden=!on;howl=0;if(mg)mg.gain.setTargetAtTime(on?+$('fvol').value:0,mg.context.currentTime,.03)};
+const monOff=t=>{if(!$('fmon').checked)return;$('fmon').checked=false;setMon();mnote(t)};
+$('fmon').onchange=()=>{setMon();mnote($('fmon').checked?'先にイヤホンをつけてください。スピーカーのままだと「キーン」と鳴ります。無線のイヤホンは少し遅れて聞こえます。':'')};
+$('fvol').oninput=()=>{keep.set('vol',$('fvol').value);setMon()};
+async function mics(){
+ try{const D=await navigator.mediaDevices.enumerateDevices(),I=D.filter(d=>d.kind==='audioinput'&&d.label&&d.deviceId);
+  const now=D.filter(d=>d.deviceId).map(d=>d.kind+d.deviceId),lost=seenDev.some(x=>!now.includes(x));seenDev=now;
+  $('mmic').hidden=I.length<2;const cur=stream?.active?stream.getAudioTracks()[0]?.getSettings().deviceId:keep.get('mic');
+  $('fmic').innerHTML=I.map(d=>`<option value="${esc(d.deviceId)}" ${d.deviceId===cur?'selected':''}>${esc(d.deviceId==='default'?'自動':d.label)}</option>`).join('');$('fmic').disabled=!!recorder;return lost}catch{return false}
+}
+$('fmic').onchange=()=>{keep.set('mic',$('fmic').value);mnote('次の録音から、このマイクを使います。')};
+navigator.mediaDevices?.addEventListener?.('devicechange',async()=>{if(await mics()&&recorder)monOff('イヤホンかマイクが外れたので、確認の音を止めました。録音は続いています。')});
+function route(node){
+ mg=ac.createGain();mg.gain.value=0;const c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=12;c.attack.value=.002;node.connect(mg);mg.connect(c);const g=ac.createGain(),lim=ac.createWaveShaper();g.gain.value=.6;lim.curve=new Float32Array([-.6,0,.6]);c.connect(g);g.connect(lim);lim.connect(ac.destination);setMon();
+ const tr=stream.getAudioTracks()[0],st=tr.getSettings(),want=keep.get('mic'),L=tr.label;
+ if(want&&want!=='default'&&st.deviceId&&st.deviceId!==want)mnote('選んだマイクが見つからないので「'+L+'」で録っています。');
+ else if(/bluetooth|airpods|buds|hands-?free/i.test(L)||st.sampleRate&&st.sampleRate<32000)mnote('無線マイク「'+L+'」で録っています。音がこもりやすいので、売る音は本体か有線のマイクがおすすめです。');
+ else if(L)mnote('マイク: '+L);
+ mics();
+}
+/* スピーカーから出た音をマイクが拾って回り始めたら、確認の音だけを止める */
+function guard(rms){
+ if(!$('fmon').checked||rms<.25){howl=0;return}
+ const f=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(f);let m=0,s=0;for(const v of f){m=Math.max(m,v);s+=v}
+ howl=m-s/f.length>110?howl+1:0;if(howl>=10)monOff('音が回り始めたので、確認の音を止めました。イヤホンをつけてから、もう一度オンにしてください。録音は続いています。');
+}
 let recorder=null,stream,ac,an,t0,timer,raf,lock,starting=false,trail=[];
 const MIME=['audio/mp4;codecs=mp4a.40.2','audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'];
 $('rec').onclick=()=>recorder?recorder.state!=='inactive'&&recorder.stop():start();
@@ -464,18 +529,20 @@ async function start(){
  try{ac=new(window.AudioContext||window.webkitAudioContext)(SOLO?{sampleRate:48000}:{});ac.resume()}catch{ac=null}
  try{
   if(!navigator.mediaDevices?.getUserMedia||!(window.MediaRecorder||SOLO))throw{name:'NotAllowedError'};
-  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,...(SOLO&&{channelCount:{ideal:2}})}});
+  const want=keep.get('mic'),ask=x=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,...(SOLO&&{channelCount:{ideal:2}}),...x}});
+  /* 選んだマイクが外れていたら、使えるマイクで録る */
+  stream=want&&want!=='default'?await ask({deviceId:{exact:want}}).catch(e=>{if(e?.name==='NotAllowedError')throw e;return ask({})}):await ask({});
   where=locate();const wav=SOLO&&ac?.audioWorklet,node=ac?.createMediaStreamSource(stream);
   let r;if(wav)r=await wavRec(node,Math.min(2,stream.getAudioTracks()[0].getSettings().channelCount||1));else{
   const mt=MIME.find(m=>MediaRecorder.isTypeSupported(m));
   r=new MediaRecorder(stream,{...(mt&&{mimeType:mt}),audioBitsPerSecond:96000});const parts=[];
   r.ondataavailable=e=>e.data.size&&parts.push(e.data);
   r.onstop=()=>finish(new Blob(parts,{type:r.mimeType||mt||'audio/mp4'}));}
-  stream.getAudioTracks()[0].onended=()=>r.state!=='inactive'&&r.stop();
-  if(ac){an=ac.createAnalyser();an.fftSize=1024;node.connect(an)}
+  stream.getAudioTracks()[0].onended=()=>{if(r.state!=='inactive'){r.stop();hint('マイクが外れたので、そこまでの音を保存しました。')}};
+  if(ac){an=ac.createAnalyser();an.fftSize=1024;node.connect(an);route(node)}
   if(!wav)r.start(1000);recorder=r;t0=wav?r.m.at:Date.now();trail=Array(72).fill(0);
-  $('rec').textContent='止める';$('pick').disabled=true;
-  timer=setInterval(()=>{const s=(Date.now()-t0)/1000;$('clock').textContent='録音中 '+mmss(s);if(s>=MAXREC&&r.state!=='inactive')r.stop()},250);
+  $('rec').textContent='止める';$('pick').disabled=true;$('fmic').disabled=true;
+  timer=setInterval(()=>{const s=(Date.now()-t0)/1000;$('clock').textContent=Date.now()-clipAt<1500?'音が割れています':'録音中 '+mmss(s);if(s>=MAXREC&&r.state!=='inactive')r.stop()},250);
   navigator.wakeLock?.request('screen').then(l=>recorder?lock=l:l.release(),()=>{});
   live();
  }catch(e){
@@ -485,7 +552,7 @@ async function start(){
  starting=false;
 }
 function endRec(){
- clearInterval(timer);cancelAnimationFrame(raf);stream.getTracks().forEach(t=>t.stop());ac?.close();lock?.release().catch(()=>{});lock=null;an=null;recorder=null;
+ clearInterval(timer);cancelAnimationFrame(raf);stream.getTracks().forEach(t=>t.stop());ac?.close();lock?.release().catch(()=>{});lock=null;an=null;mg=null;recorder=null;$('fmic').disabled=false;
  $('rec').textContent='録音';$('pick').disabled=false;$('clock').textContent='いまの音をひろう';setTimeout(makeVideos,3000);
 }
 async function finish(blob){
@@ -505,7 +572,7 @@ const idle=()=>{if(recorder)return;const o=all().find(o=>o.peaks?.length);ring(o
 let lastT=0;
 function live(t=0){
  if(!recorder)return;raf=requestAnimationFrame(live);if(!an||t-lastT<50)return;lastT=t;
- const d=new Uint8Array(an.fftSize);an.getByteTimeDomainData(d);let s=0;for(const v of d)s+=((v-128)/128)**2;
+ const d=new Uint8Array(an.fftSize);an.getByteTimeDomainData(d);let s=0,hot=0;for(const v of d){s+=((v-128)/128)**2;if(v<2||v>253)hot++}if(hot>2)clipAt=Date.now();guard(Math.sqrt(s/d.length));
  trail.push(Math.min(1,Math.sqrt(Math.sqrt(s/d.length))*1.5));trail.shift();ring(trail);
 }
 const ro=new ResizeObserver(idle);ro.observe(cv);
@@ -522,7 +589,7 @@ function open(id,fresh,v){
  const o=all().find(o=>o.id===id);if(!o)return;eid=id;const s={...o,...v};ek=[...tagsOf(s)];kinds();autoLine(o);$('ftag').value='';$('fat').value=dtl(s.at);$('fat').dataset.was=$('fat').value;$('sell').open=false;
  $('atnote').textContent={mod:'ファイルの更新時刻です。実際とずれていたら直してください。',name:'ファイル名から読みました。',file:'録音ファイルに記録された日時です。'}[o.atSrc]||'';
  $('dt').textContent=fresh?'録れました':'この音のこと';
- $('fname').value=s.name;$('fen').value=s.en||'';tn=0;$('fplace').value=s.place||'';$('fnote').value=s.note||'';
+ $('fname').value=$('fname').dataset.was=s.name;$('fen').value=s.en||'';tn=0;$('fplace').value=s.place||'';$('fnote').value=s.note||'';
  $('fprice').value=s.price||'';$('furl').value=s.url||'';$('fsold').checked=!!s.sold;
  $('post').hidden=!SOLO;$('fpost').checked=!!s.post;$('fpub').value=s.pub??pubOf(o);showVid(o);
  $('retitle').hidden=!!o.walk;if(o.walk)$('sell').open=true;
@@ -536,7 +603,7 @@ $('kinds').onclick=e=>{const k=e.target.dataset.k;if(k){ek=ek.includes(k)?ek.fil
 $('tagadd').onclick=addTag;$('ftag').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!e.isComposing)addTag()}};
 let tn=0;
 $('retitle').onclick=()=>{const o=all().find(o=>o.id===eid);if(!o)return;const was=$('fname').value;let t,i=0;do t=pickTitle({...o,tags:ek},++tn);while(t[0]===was&&++i<30);$('fname').value=t[0];$('fen').value=t[1]};
-const vals=()=>({name:$('fname').value.trim()||'名前のない音',en:$('fen').value.trim(),...(!PLAIN.test($('fname').value.trim())&&{auto:false}),place:$('fplace').value.trim(),note:$('fnote').value.trim(),tags:ek,...($('fat').value&&$('fat').value!==$('fat').dataset.was&&{at:+new Date($('fat').value),atSrc:'edit'}),checks:[...document.querySelectorAll('#checks input:checked')].map(i=>i.value),price:Math.max(0,Math.round(+$('fprice').value||0)),post:$('fpost').checked,pub:$('fpub').value.trim(),url:$('furl').value.trim(),sold:$('fsold').checked&&!$('fsold').disabled});
+const vals=()=>({name:$('fname').value.trim()||'名前のない音',en:$('fen').value.trim(),...(!PLAIN.test($('fname').value.trim())&&$('fname').value.trim()!==$('fname').dataset.was&&{auto:false}),place:$('fplace').value.trim(),note:$('fnote').value.trim(),tags:ek,...($('fat').value&&$('fat').value!==$('fat').dataset.was&&{at:+new Date($('fat').value),atSrc:'edit'}),checks:[...document.querySelectorAll('#checks input:checked')].map(i=>i.value),price:Math.max(0,Math.round(+$('fprice').value||0)),post:$('fpost').checked,pub:$('fpub').value.trim(),url:$('furl').value.trim(),sold:$('fsold').checked&&!$('fsold').disabled});
 const sold=()=>{const n=left({checks:[...document.querySelectorAll('#checks input:checked')].map(i=>i.value),price:+$('fprice').value});const ok=PUBLIC.every(k=>$('ck-'+k).checked);$('fpost').disabled=!ok;if(!ok)$('fpost').checked=false;$('fpost').nextElementSibling.textContent=ok?'Instagram用の動画を自動で作る':'Instagram用の動画を自動で作る（上の3つを確認すると選べます）';$('fsold').disabled=!!n;if(n)$('fsold').checked=false;$('fsold').nextElementSibling.textContent=n?`販売中にする（あと${n}項目）`:'販売中にする'};
 $('sell').oninput=sold;
 $('csv').onclick=async()=>{
@@ -770,11 +837,11 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>dlg.open?{id:eid,v:vals()}:{});
 const restore=()=>{if(back.id&&all().some(o=>o.id===back.id)){const b=back;back={};open(b.id,false,b.v)}};
 /* レコーダーの「共有」から届いた音 */
 async function inbox(){history.replaceState(null,'','./');try{const c=await caches.open('inbox'),F=[];for(const k of await c.keys()){const q=await c.match(k);F.push(new File([await q.blob()],decodeURIComponent(q.headers.get('x-name')),{type:q.headers.get('content-type'),lastModified:+q.headers.get('x-at')||Date.now()}));await c.delete(k)}if(F.length)take(F)}catch{hint('共有された音を受け取れませんでした。「レコーダーの音を取り込む」からお試しください。')}}
-draw();idle();
+draw();idle();mics();
 (async()=>{
  if(SOLO){navigator.storage?.persist?.();navigator.serviceWorker?.register('sw.js').catch(()=>{})}
  await local.load();if(mem.size){draw();idle()}restore();
- use('permissions').then(async p=>{try{if(await p?.state?.('microphone')==='unavailable'){hint(noMic);$('rec').hidden=true}}catch{}});
+ use('permissions').then(async p=>{try{if(await p?.state?.('microphone')==='unavailable'){hint(noMic);$('rec').hidden=true;$('mon').hidden=true}}catch{}});
  const slow=setTimeout(()=>{if(!ready)$('empty').textContent='保存した音にまだつながりません。録音と取り込みは先にできます。'},10000);
  const [db,user]=await Promise.all([use('db'),use('user')]);
  let id=null;try{id=await user?.id?.()}catch{}
